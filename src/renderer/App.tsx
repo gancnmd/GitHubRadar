@@ -1,286 +1,309 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useMemo, useEffect, useCallback } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import SplashScreen from './components/SplashScreen'
+import ProjectCard from './components/ProjectCard'
+import ProjectDetail from './components/ProjectDetail'
+import { useSound } from './hooks/useSound'
+import { loadProjects, clearCache, extractCategories, sortProjects, searchProjects } from './data/data-loader'
+import type { GitHubProject, SortKey, CategoryItem, TrendingData } from './types'
 
-const CATEGORIES = [
-  { key: 'all', label: '全部' },
-  { key: 'ai', label: '人工智能' },
-  { key: 'devtools', label: '开发者工具' },
-  { key: 'mobile', label: '手机应用' },
-  { key: 'desktop', label: '电脑软件' },
-  { key: 'productivity', label: '效率工具' },
-  { key: 'treasure', label: '百宝箱' },
-  { key: 'hidden-gem', label: '小众宝藏' },
-  { key: 'hardware', label: '开源硬件' },
-  { key: 'fun', label: '趣味项目' },
+type CatMode = 'all' | 'today'
+
+const SORT_OPTIONS: { key: SortKey; label: string; icon: string }[] = [
+  { key: 'stars', label: '星数最多', icon: '⭐' },
+  { key: 'starsToday', label: '今日最热', icon: '🔥' },
+  { key: 'starsThisWeek', label: '本周飙升', icon: '📈' },
+  { key: 'starsThisMonth', label: '月度黑马', icon: '🚀' },
+  { key: 'createdAt', label: '最新发布', icon: '🆕' },
 ]
 
-const SORT_OPTIONS = [
-  { key: 'stars' as const, label: '最多 Star' },
-  { key: 'newest' as const, label: '最新发布' },
-  { key: 'updated' as const, label: '最近更新' },
-  { key: 'forks' as const, label: '最多 Fork' },
-]
+function App() {
+  const [showSplash, setShowSplash] = useState(false)
+  const [appReady, setAppReady] = useState(false)
+  const sound = useSound()
+  const [soundOn, setSoundOn] = useState(true)
 
-const LANG_COLORS: Record<string, string> = {
-  'Rust': '#dea584', 'Python': '#3572A5', 'TypeScript': '#3178c6',
-  'JavaScript': '#f1e05a', 'Dart': '#00B4AB', 'Shell': '#89e051',
-  'Zig': '#ec915c', 'C': '#555555', 'Ruby': '#701516', 'CSS': '#563d7c',
-}
-
-function formatNumber(n: number): string {
-  if (n >= 1000) return (n / 1000).toFixed(1) + 'k'
-  return n.toString()
-}
-
-function timeAgo(dateStr: string): string {
-  const diff = Date.now() - new Date(dateStr).getTime()
-  const days = Math.floor(diff / 86400000)
-  if (days === 0) return '今天'
-  if (days === 1) return '昨天'
-  if (days < 30) return `${days} 天前`
-  const months = Math.floor(days / 30)
-  if (months < 12) return `${months} 个月前`
-  return `${Math.floor(months / 12)} 年前`
-}
-
-export default function App() {
-  const [projects, setProjects] = useState<Project[]>([])
-  const [activeCategory, setActiveCategory] = useState('all')
-  const [sortBy, setSortBy] = useState<'stars' | 'updated' | 'forks' | 'newest'>('stars')
-  const [searchQuery, setSearchQuery] = useState('')
+  // 数据状态
+  const [data, setData] = useState<TrendingData | null>(null)
   const [loading, setLoading] = useState(true)
-  const [page, setPage] = useState(1)
-  const [hasMore, setHasMore] = useState(true)
-  const [total, setTotal] = useState(0)
-  const observerRef = useRef<HTMLDivElement>(null)
+  const [refreshing, setRefreshing] = useState(false)
 
-  const loadProjects = useCallback(async (pageNum: number, reset: boolean) => {
-    setLoading(true)
+  // 筛选状态
+  const [catMode, setCatMode] = useState<CatMode>('all')
+  const [activeTopic, setActiveTopic] = useState<string | null>(null)
+  const [sortBy, setSortBy] = useState<SortKey>('starsToday')
+  const [searchQuery, setSearchQuery] = useState('')
+  const [selectedProject, setSelectedProject] = useState<GitHubProject | null>(null)
+
+  // 加载数据
+  const fetchData = useCallback(async (isRefresh = false) => {
     try {
-      const res = searchQuery
-        ? await window.api.searchProjects(searchQuery, {
-            category: activeCategory,
-            language: null,
-            sort: sortBy,
-            timeRange: 'week',
-            minStars: 0,
-          }, pageNum, 12)
-        : await window.api.getProjects({
-            category: activeCategory,
-            language: null,
-            sort: sortBy,
-            timeRange: 'week',
-            minStars: 0,
-          }, pageNum, 12)
-
-      setProjects(prev => reset ? res.projects : [...prev, ...res.projects])
-      setHasMore(res.hasMore)
-      setTotal(res.total)
-      setPage(pageNum)
-    } catch (e) {
-      console.error('加载失败:', e)
+      if (isRefresh) {
+        clearCache()
+        setRefreshing(true)
+      }
+      const result = await loadProjects()
+      setData(result)
+    } catch (err) {
+      console.error('Failed to load data:', err)
     } finally {
       setLoading(false)
+      setRefreshing(false)
     }
-  }, [activeCategory, sortBy, searchQuery])
+  }, [])
 
-  // 初始加载 + 分类/排序变化时重置
+  // 首次加载
   useEffect(() => {
-    loadProjects(1, true)
-  }, [loadProjects])
+    const visited = localStorage.getItem('opencompass_visited')
+    if (!visited) {
+      setShowSplash(true)
+      localStorage.setItem('opencompass_visited', '1')
+    } else {
+      setAppReady(true)
+      fetchData()
+    }
+  }, [fetchData])
 
-  // 无限滚动
+  const handleSplashComplete = useCallback(() => {
+    setShowSplash(false)
+    setAppReady(true)
+    fetchData()
+  }, [fetchData])
+
+  // 动态分类
+  const categories = useMemo<CategoryItem[]>(() => {
+    if (!data?.projects) return []
+    return extractCategories(data.projects)
+  }, [data])
+
+  // 筛选 + 排序
+  const filteredProjects = useMemo(() => {
+    if (!data?.projects) return []
+    let base = data.projects
+
+    // 分类筛选
+    if (catMode === 'today') {
+      base = base.filter(p => p.starsToday > 0 || p.rank === 'daily')
+    } else if (activeTopic) {
+      base = base.filter(p => p.topics.includes(activeTopic))
+    }
+
+    // 搜索
+    base = searchProjects(base, searchQuery)
+
+    // 排序
+    return sortProjects(base, sortBy)
+  }, [data, catMode, activeTopic, searchQuery, sortBy])
+
+  // 统计信息
+  const stats = useMemo(() => {
+    if (!data?.projects) return { total: 0, languages: 0, updated: '' }
+    const langs = new Set(data.projects.map(p => p.language))
+    return { total: data.totalProjects, languages: langs.size, updated: data.generatedAt }
+  }, [data])
+
+  // 键盘快捷键
   useEffect(() => {
-    const el = observerRef.current
-    if (!el) return
-    const obs = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting && hasMore && !loading) {
-        loadProjects(page + 1, false)
+    const handler = (e: KeyboardEvent) => {
+      if (showSplash || selectedProject) {
+        if (e.key === 'Escape') setSelectedProject(null)
+        return
       }
-    }, { rootMargin: '200px' })
-    obs.observe(el)
-    return () => obs.disconnect()
-  }, [hasMore, loading, page, loadProjects])
+      if (e.key === 'r' || e.key === 'R') { fetchData(true); sound.play('whoosh') }
+      if (e.key === '/' && !(e.target instanceof HTMLInputElement)) {
+        e.preventDefault(); document.getElementById('search-input')?.focus()
+      }
+      const numMap: Record<string, number> = { '1': 0, '2': 1, '3': 2, '4': 3, '5': 4 }
+      if (numMap[e.key] !== undefined) {
+        setSortBy(SORT_OPTIONS[numMap[e.key]].key)
+        sound.play('switch')
+      }
+    }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [showSplash, selectedProject, fetchData, sound])
+
+  // 刷新
+  const handleRefresh = useCallback(() => {
+    sound.play('whoosh')
+    fetchData(true)
+  }, [fetchData, sound])
+
+  const toggleSound = useCallback(() => {
+    sound.toggle(); setSoundOn(s => !s)
+  }, [sound])
+
+  if (showSplash) return <SplashScreen onComplete={handleSplashComplete} />
+  if (!appReady) return null
 
   return (
-    <div className="min-h-screen bg-surface-950 bg-grid selection:bg-accent-500/30">
-      {/* Header */}
-      <header className="sticky top-0 z-50">
-        <div className="bg-surface-950/80 backdrop-blur-xl border-b border-white/[0.06]">
-          <div className="max-w-7xl mx-auto px-8 py-3.5 flex items-center gap-6">
-            {/* Logo */}
-            <div className="flex items-center gap-2.5 shrink-0">
-              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-accent-500 to-cyber-green flex items-center justify-center shadow-lg shadow-accent-500/20">
-                <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                </svg>
+    <div className="min-h-screen bg-bg-deep relative">
+      <div className="fixed inset-0 bg-mesh bg-dots pointer-events-none" />
+
+      {/* === Header === */}
+      <header className="sticky top-0 z-40 backdrop-blur-xl bg-bg-deep/80 border-b border-border-subtle">
+        <div className="max-w-[1200px] mx-auto px-6 h-14 flex items-center gap-4">
+          {/* Logo */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-brand-500 to-accent-violet flex items-center justify-center">
+              <div className="w-3 h-3 border-2 border-white/80 rounded-full relative">
+                <div className="absolute top-1/2 left-1/2 w-1 h-[5px] bg-white/80 -translate-x-1/2 -translate-y-full" />
               </div>
-              <span className="text-base font-semibold tracking-tight select-none">
-                GitHub<span className="text-accent-400">Radar</span>
-              </span>
             </div>
+            <div>
+              <h1 className="text-sm font-display font-bold tracking-tight leading-none">开源指南针</h1>
+              <p className="text-[10px] text-text-tertiary leading-none mt-0.5">OpenCompass</p>
+            </div>
+          </div>
 
-            {/* Search */}
-            <div className="relative flex-1 max-w-md">
-              <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/25" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          {/* 更新时间 + 刷新 */}
+          <div className="flex items-center gap-2 text-[10px] text-text-tertiary shrink-0">
+            <span>更新于 {stats.updated}</span>
+            <button
+              onClick={handleRefresh}
+              disabled={refreshing}
+              className={`w-6 h-6 rounded-md border border-border-card flex items-center justify-center
+                hover:border-border-hover transition-all duration-300 ${refreshing ? 'animate-spin' : ''}`}
+              title="刷新数据 (R)">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-text-secondary">
+                <path strokeLinecap="round" d="M23 4v6h-6M1 20v-6h6" />
+                <path strokeLinecap="round" d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" />
               </svg>
-              <input
-                type="text"
-                placeholder="搜索项目、技术、关键词…"
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-4 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.06] text-sm text-white placeholder:text-white/20
-                  focus:outline-none focus:bg-white/[0.06] focus:border-accent-500/40 transition-all duration-200"
-              />
-            </div>
-
-            {/* Sort */}
-            <div className="flex items-center gap-1 shrink-0">
-              {SORT_OPTIONS.map(opt => (
-                <button
-                  key={opt.key}
-                  onClick={() => setSortBy(opt.key)}
-                  className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-all duration-200
-                    ${sortBy === opt.key
-                      ? 'bg-white/[0.08] text-white'
-                      : 'text-white/35 hover:text-white/65'
-                    }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
+            </button>
           </div>
 
-          {/* Category Nav */}
-          <div className="max-w-7xl mx-auto px-8 pb-3 flex items-center gap-1.5 overflow-x-auto scrollbar-none">
-            {CATEGORIES.map(cat => (
-              <button
-                key={cat.key}
-                onClick={() => setActiveCategory(cat.key)}
-                className={`tag-pill px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all duration-200
-                  ${activeCategory === cat.key
-                    ? 'bg-accent-500/12 border border-accent-500/35 text-accent-300 shadow-sm shadow-accent-500/10'
-                    : 'border border-white/[0.05] text-white/40 hover:text-white/65 hover:border-white/10'
-                  }`}
-              >
-                {cat.label}
-              </button>
-            ))}
+          {/* 搜索 */}
+          <div className="flex-1 max-w-sm relative ml-auto">
+            <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-3 h-3 text-text-tertiary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeWidth="2" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
+            </svg>
+            <input id="search-input" type="text" placeholder="搜索项目、语言、标签..." value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              onFocus={() => sound.play('click')}
+              className="w-full h-8 pl-8 pr-12 bg-bg-card border border-border-card rounded-lg text-xs text-text-primary placeholder:text-text-tertiary
+                focus:border-border-active focus:bg-bg-hover outline-none transition-all duration-300" />
+            <kbd className="absolute right-2 top-1/2 -translate-y-1/2 text-[9px] text-text-tertiary bg-bg-elevated px-1 py-0.5 rounded border border-border-subtle">/</kbd>
           </div>
+
+          {/* 音效按钮 */}
+          <button onClick={toggleSound}
+            className="w-7 h-7 rounded-lg border border-border-card flex items-center justify-center hover:border-border-hover transition-all duration-300 shrink-0"
+            title={soundOn ? '关闭音效' : '开启音效'}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={soundOn ? '#a0a0b8' : '#3a3a50'} strokeWidth="2">
+              <path strokeLinecap="round" d="M11 5L6 9H2v6h4l5 4V5z" />
+              {soundOn && <><path strokeLinecap="round" d="M15.54 8.46a5 5 0 010 7.07" /><path strokeLinecap="round" d="M19.07 4.93a10 10 0 010 14.14" /></>}
+              {!soundOn && <path strokeLinecap="round" d="M23 9l-6 6M17 9l6 6" />}
+            </svg>
+          </button>
+        </div>
+
+        {/* === 分类标签栏 === */}
+        <nav className="max-w-[1200px] mx-auto px-6 h-10 flex items-center gap-1 overflow-x-auto scrollbar-none">
+          <button onClick={() => { setCatMode('all'); setActiveTopic(null); sound.play('click') }}
+            className={`shrink-0 h-7 px-3 rounded-md text-[11px] font-medium transition-all duration-300
+              ${catMode === 'all' && !activeTopic
+                ? 'bg-brand-500/15 text-brand-400 border border-brand-500/30'
+                : 'text-text-tertiary hover:text-text-secondary border border-transparent hover:border-border-hover'}`}>
+            全部
+          </button>
+          <button onClick={() => { setCatMode('today'); setActiveTopic(null); sound.play('click') }}
+            className={`shrink-0 h-7 px-3 rounded-md text-[11px] font-medium transition-all duration-300
+              ${catMode === 'today'
+                ? 'bg-accent-amber/15 text-accent-amber border border-accent-amber/30'
+                : 'text-text-tertiary hover:text-text-secondary border border-transparent hover:border-border-hover'}`}>
+            今日热门
+          </button>
+          <span className="text-text-disabled mx-1">|</span>
+          {categories.map(cat => (
+            <button key={cat.key} onClick={() => { setCatMode('all'); setActiveTopic(cat.key); sound.play('click') }}
+              className={`shrink-0 h-7 px-2.5 rounded-md text-[11px] font-medium transition-all duration-300
+                ${activeTopic === cat.key
+                  ? 'bg-brand-500/15 text-brand-400 border border-brand-500/30'
+                  : 'text-text-tertiary hover:text-text-secondary border border-transparent hover:border-border-hover'}`}>
+              {cat.label}
+            </button>
+          ))}
+        </nav>
+
+        {/* === 排序切换栏 === */}
+        <div className="max-w-[1200px] mx-auto px-6 h-9 flex items-center gap-1 border-t border-border-subtle overflow-x-auto scrollbar-none">
+          {SORT_OPTIONS.map((opt, i) => (
+            <button key={opt.key} onClick={() => { setSortBy(opt.key); sound.play('switch') }}
+              className={`shrink-0 h-6 px-2.5 rounded text-[10px] font-medium transition-all duration-300
+                ${sortBy === opt.key
+                  ? 'bg-bg-hover text-text-primary border border-border-hover'
+                  : 'text-text-tertiary hover:text-text-secondary border border-transparent'}`}
+              title={`快捷键: ${i + 1}`}>
+              <span className="mr-1">{opt.icon}</span>{opt.label}
+            </button>
+          ))}
         </div>
       </header>
 
-      {/* Stats Bar */}
-      <div className="max-w-7xl mx-auto px-8 py-5 flex items-center justify-between">
-        <div>
-          <span className="text-sm text-white/60">
-            {searchQuery ? `搜索 "${searchQuery}" ` : '共计 '}
-            <span className="text-white font-medium">{total}</span> 个项目
-          </span>
-        </div>
-        <div className="flex items-center gap-2 text-xs text-white/25">
-          <div className="w-1.5 h-1.5 rounded-full bg-cyber-green/70" />
-          数据更新于 {new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}
-        </div>
-      </div>
-
-      {/* Project Grid */}
-      <main className="max-w-7xl mx-auto px-8 pb-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
-          {projects.map(project => (
-            <ProjectCard key={project.id} project={project} onTagClick={(tag) => setActiveCategory(tag)} />
-          ))}
-        </div>
-
-        {/* Loader */}
-        <div ref={observerRef} className="flex justify-center py-10">
-          {loading && (
-            <div className="flex items-center gap-2 text-sm text-white/25">
-              <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-              </svg>
-              加载中…
+      {/* === 主体内容 === */}
+      <main className="max-w-[1200px] mx-auto px-6 py-6">
+        {loading ? (
+          <div className="flex items-center justify-center py-32">
+            <div className="flex flex-col items-center gap-4">
+              <div className="w-8 h-8 border-2 border-brand-500/30 border-t-brand-500 rounded-full animate-spin" />
+              <p className="text-xs text-text-tertiary">加载数据中...</p>
             </div>
-          )}
-          {!hasMore && projects.length > 0 && (
-            <p className="text-xs text-white/15">已展示全部 {total} 个项目</p>
-          )}
-        </div>
-
-        {!loading && projects.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-24 text-white/20">
-            <svg className="w-12 h-12 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
-            </svg>
-            <p className="text-sm">没有找到匹配的项目</p>
-            <p className="text-xs mt-1">试试更换分类或搜索词</p>
           </div>
+        ) : filteredProjects.length > 0 ? (
+          <div className="space-y-3">
+            {/* 结果计数 */}
+            <div className="flex items-center gap-3 pb-2 animate-fade-in-up">
+              <span className="text-[11px] text-text-tertiary">
+                共 <span className="text-text-secondary font-medium">{filteredProjects.length}</span> 个项目
+              </span>
+              {searchQuery && <span className="text-[11px] text-text-tertiary">搜索「{searchQuery}」</span>}
+            </div>
+
+            {/* 项目卡片列表 */}
+            {filteredProjects.map((project, idx) => (
+              <ProjectCard
+                key={project.id}
+                project={project}
+                index={idx}
+                onSelect={p => { setSelectedProject(p); sound.play('click') }}
+                onHover={() => sound.play('hover')}
+              />
+            ))}
+          </div>
+        ) : (
+          <motion.div className="flex flex-col items-center justify-center py-20 text-text-tertiary" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <div className="w-16 h-16 rounded-full bg-bg-card border border-border-card flex items-center justify-center mb-4">
+              <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8" /><path strokeLinecap="round" d="M21 21l-4.35-4.35" />
+              </svg>
+            </div>
+            <p className="text-sm">没有找到匹配的项目</p>
+            <p className="text-xs mt-1">试试换个关键词或分类</p>
+          </motion.div>
         )}
+
+        {/* === 底部统计 === */}
+        <footer className="mt-12 pt-6 border-t border-border-subtle">
+          <div className="flex items-center justify-center gap-8 text-[11px] text-text-tertiary">
+            <span>收录项目：<span className="text-text-secondary font-medium">{stats.total}</span></span>
+            <span>覆盖语言：<span className="text-text-secondary font-medium">{stats.languages}</span></span>
+            <span>数据更新：<span className="text-text-secondary font-medium">{stats.updated}</span></span>
+          </div>
+          <div className="text-center mt-3 text-[10px] text-text-disabled">
+            快捷键：R 刷新 · 1-5 切换排序 · / 搜索 · Esc 关闭详情
+          </div>
+        </footer>
       </main>
+
+      {/* === 详情面板 === */}
+      <AnimatePresence>
+        {selectedProject && (
+          <ProjectDetail project={selectedProject}
+            onClose={() => { setSelectedProject(null); sound.play('click') }} sound={sound} />
+        )}
+      </AnimatePresence>
     </div>
   )
 }
 
-function ProjectCard({ project, onTagClick }: { project: Project; onTagClick: (tag: string) => void }) {
-  const langColor = LANG_COLORS[project.language] || '#8b8b8b'
-
-  return (
-    <a
-      href={project.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="group glass-card rounded-xl p-4.5 transition-all duration-300 hover:translate-y-[-2px] hover:shadow-xl hover:shadow-accent-500/5 hover:border-white/[0.1]"
-    >
-      {/* Header: owner / name + star badge */}
-      <div className="flex items-start justify-between gap-2 mb-2.5">
-        <div className="min-w-0">
-          <p className="text-[11px] text-white/25 truncate">{project.owner}</p>
-          <h3 className="text-[15px] font-semibold leading-snug group-hover:text-accent-400 transition-colors truncate">
-            {project.name}
-          </h3>
-        </div>
-        <div className="flex items-center gap-1 shrink-0 px-2 py-0.5 rounded-md bg-cyber-amber/10 text-[11px] text-cyber-amber font-medium">
-          <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-          </svg>
-          {formatNumber(project.starsToday)}
-        </div>
-      </div>
-
-      {/* Description */}
-      <p className="text-[13px] text-white/40 leading-relaxed line-clamp-2 mb-3.5 min-h-[2.5em]">
-        {project.description}
-      </p>
-
-      {/* Footer: lang + stars + tags */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="flex items-center gap-1 text-[11px] text-white/35 shrink-0">
-            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: langColor }} />
-            {project.language}
-          </span>
-          <span className="text-[11px] text-white/20 shrink-0">
-            {formatNumber(project.stars)} ★
-          </span>
-        </div>
-
-        <div className="flex items-center gap-1 overflow-hidden">
-          {project.tags.slice(0, 2).map(tag => (
-            <button
-              key={tag}
-              onClick={(e) => { e.preventDefault(); onTagClick(tag) }}
-              className="px-1.5 py-0.5 rounded text-[10px] bg-white/[0.04] text-white/25 hover:bg-white/[0.08] hover:text-white/50 transition-colors whitespace-nowrap"
-            >
-              {tag}
-            </button>
-          ))}
-          <svg className="w-3 h-3 text-white/10 group-hover:text-white/25 transition-colors shrink-0 ml-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-          </svg>
-        </div>
-      </div>
-    </a>
-  )
-}
+export default App

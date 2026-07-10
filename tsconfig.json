@@ -11,9 +11,8 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "outDir": "./dist",
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["src/renderer/*"]
+      "@/*": ["./src/renderer/*"]
     }
   },
   "include": ["src/renderer/**/*", "src/preload/**/*"],
