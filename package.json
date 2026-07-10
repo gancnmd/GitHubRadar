@@ -1,0 +1,57 @@
+{
+  "name": "githubradar",
+  "version": "1.0.0",
+  "description": "GitHub 前沿科技雷达 - 实时追踪最新开源项目与技术趋势",
+  "main": "dist/main/main/index.js",
+  "author": "GitHubRadar",
+  "license": "MIT",
+  "scripts": {
+    "dev:renderer": "vite",
+    "dev:compile": "npx tsc -p tsconfig.node.json --watch",
+    "dev:electron": "wait-on http://localhost:5173 && electron .",
+    "dev": "concurrently -k \"npm run dev:compile\" \"npm run dev:renderer\" \"npm run dev:electron\"",
+    "build:renderer": "vite build",
+    "build:main": "npx tsc -p tsconfig.node.json",
+    "build": "npm run build:main && npm run build:renderer",
+    "pack": "npm run build && electron-builder --dir",
+    "dist": "npm run build && electron-builder",
+    "lint": "npx tsc --noEmit"
+  },
+  "build": {
+    "appId": "com.githubradar.app",
+    "productName": "GitHubRadar",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "dependencies": {
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.2",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.3",
+    "concurrently": "^10.0.3",
+    "cross-env": "^10.1.0",
+    "electron": "^43.1.0",
+    "electron-builder": "^26.15.3",
+    "tailwindcss": "^4.3.2",
+    "tsx": "^4.23.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.1.4",
+    "wait-on": "^9.0.10"
+  }
+}
