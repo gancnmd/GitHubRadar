@@ -1,7 +1,11 @@
 import { app, BrowserWindow } from 'electron'
 import { join } from 'path'
+import { registerIpcHandlers } from './ipc-handlers'
 
 const isDev = !app.isPackaged
+
+// 注册 IPC 处理器（在 app ready 之前，没关系，ipcMain 是全局的）
+registerIpcHandlers()
 
 function createWindow() {
   const win = new BrowserWindow({
