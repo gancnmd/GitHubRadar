@@ -6,130 +6,170 @@ import type { SoundType } from '../hooks/useSound'
 interface Props {
   project: GitHubProject
   onClose: () => void
+  isBlackHorse: boolean
   sound: { play: (t: SoundType) => void }
 }
 
-function formatStar(n: number): string {
+function fmt(n: number): string {
   if (n >= 10000) return `${(n / 1000).toFixed(1)}k`
   if (n >= 1000) return `${(n / 1000).toFixed(1)}k`
   return String(n)
 }
 
-function formatDate(dateStr: string): string {
-  try {
-    const d = new Date(dateStr)
-    return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`
-  } catch { return dateStr }
+function fmtDate(s: string): string {
+  try { const d = new Date(s); return `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}` }
+  catch { return s }
 }
 
-export default function ProjectDetail({ project, onClose, sound }: Props) {
+function StarBar({ label, value, maxVal, color }: { label: string; value: number; maxVal: number; color: string }) {
+  const pct = maxVal > 0 ? Math.min((value / maxVal) * 100, 100) : 0
+  return (
+    <div className="flex items-center gap-2">
+      <span className="text-[10px] text-text-tertiary w-14 shrink-0">{label}</span>
+      <div className="flex-1 h-3 rounded-full bg-white/[0.04] overflow-hidden">
+        <div className="h-full rounded-full transition-all duration-700 ease-out"
+          style={{ width: `${pct}%`, backgroundColor: color }} />
+      </div>
+      <span className="text-[11px] font-display font-bold tabular-nums w-14 text-right" style={{ color }}>
+        {fmt(value)}
+      </span>
+    </div>
+  )
+}
+
+export default function ProjectDetail({ project, onClose, isBlackHorse, sound }: Props) {
   useEffect(() => {
     document.body.style.overflow = 'hidden'
     return () => { document.body.style.overflow = '' }
   }, [])
 
-  const shareText = `Check out ${project.fullName} on GitHub: ${project.url}`
-
-  const handleShare = () => {
-    sound.play('confirm')
-    navigator.clipboard?.writeText(project.url).catch(() => {})
-  }
+  const maxVal = Math.max(project.starsToday, project.starsThisWeek, project.starsThisMonth, 1)
 
   return (
     <motion.div className="fixed inset-0 z-50 flex justify-end"
-      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
 
       <motion.div
-        className="relative w-full max-w-xl h-full bg-bg-base border-l border-border-card overflow-y-auto shadow-2xl"
-        initial={{ x: 400, opacity: 0 }}
-        animate={{ x: 0, opacity: 1 }}
-        exit={{ x: 400, opacity: 0 }}
-        transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-      >
+        className="relative w-full max-w-xl h-full bg-[#0a0c18] border-l border-white/[0.05] overflow-y-auto shadow-2xl"
+        initial={{ x: 400 }} animate={{ x: 0 }} exit={{ x: 400 }}
+        transition={{ type: 'spring', damping: 28, stiffness: 280 }}>
         <button onClick={onClose}
-          className="absolute top-4 right-4 z-10 w-8 h-8 rounded-lg border border-border-card flex items-center justify-center
-            hover:border-border-hover hover:bg-bg-hover transition-all duration-300">
+          className="absolute top-4 right-4 z-10 w-8 h-8 rounded-lg border border-white/[0.06] flex items-center justify-center
+            hover:border-white/[0.15] hover:bg-white/[0.04] transition-all duration-300">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-text-secondary">
             <path strokeLinecap="round" d="M18 6L6 18M6 6l12 12" />
           </svg>
         </button>
 
         <div className="px-6 pt-8 pb-10">
-          {/* 标题区域 */}
+          {/* Header */}
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-brand-500 to-accent-violet flex items-center justify-center text-lg font-bold text-white shadow-lg shadow-brand-500/20">
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 flex items-center justify-center text-lg font-bold text-white shadow-lg shadow-indigo-500/20">
               {project.name[0]}
             </div>
-            <div>
-              <h2 className="text-xl font-display font-bold text-text-primary">{project.name}</h2>
-              <span className="text-[11px] text-text-tertiary">{project.owner}</span>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2">
+                <h2 className="text-lg font-display font-bold text-text-primary truncate">{project.name}</h2>
+                {isBlackHorse && (
+                  <span className="shrink-0 text-[10px] px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                    🐴 黑马项目
+                  </span>
+                )}
+              </div>
+              <span className="text-[11px] text-text-tertiary">{project.fullName}</span>
             </div>
           </div>
 
           {/* 描述 */}
           <p className="text-sm text-text-secondary leading-relaxed mb-6">{project.description}</p>
 
-          {/* Star 趋势 */}
-          <div className="grid grid-cols-4 gap-3 mb-6">
-            {[
-              { label: '总 Star', value: project.stars, color: 'text-text-primary' },
-              { label: '今日新增', value: project.starsToday, color: 'text-accent-emerald' },
-              { label: '本周新增', value: project.starsThisWeek, color: 'text-accent-cyan' },
-              { label: '本月新增', value: project.starsThisMonth, color: 'text-accent-violet' },
-            ].map(item => (
-              <div key={item.label} className="p-3 rounded-lg bg-bg-card border border-border-card text-center">
-                <div className={`text-lg font-display font-bold ${item.color}`}>{formatStar(item.value)}</div>
-                <div className="text-[10px] text-text-tertiary mt-0.5">{item.label}</div>
-              </div>
-            ))}
-          </div>
-
-          {/* Topics 标签 */}
+          {/* Star 趋势柱状图 */}
           <section className="mb-6">
-            <h3 className="text-xs font-semibold text-text-secondary uppercase tracking-wider mb-3">Topics</h3>
-            <div className="flex flex-wrap gap-2">
+            <h3 className="text-[10px] font-semibold text-text-tertiary uppercase tracking-widest mb-3">热度趋势</h3>
+            <div className="space-y-2 p-3 rounded-xl bg-white/[0.02] border border-white/[0.04]">
+              <StarBar label="今日新增" value={project.starsToday} maxVal={maxVal} color="#34d399" />
+              <StarBar label="本周新增" value={project.starsThisWeek} maxVal={maxVal} color="#22d3ee" />
+              <StarBar label="月度新增" value={project.starsThisMonth} maxVal={maxVal} color="#a78bfa" />
+            </div>
+          </section>
+
+          {/* 四维热度 */}
+          <section className="mb-6">
+            <h3 className="text-[10px] font-semibold text-text-tertiary uppercase tracking-widest mb-3">热度数据</h3>
+            <div className="grid grid-cols-4 gap-2">
+              {[
+                { l: '总 Star', v: project.stars, c: '#f1f1f7' },
+                { l: '今日', v: project.starsToday, c: '#34d399' },
+                { l: '本周', v: project.starsThisWeek, c: '#22d3ee' },
+                { l: '月度', v: project.starsThisMonth, c: '#a78bfa' },
+              ].map(x => (
+                <div key={x.l} className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04] text-center">
+                  <div className="text-sm font-display font-bold tabular-nums leading-none" style={{ color: x.c }}>{fmt(x.v)}</div>
+                  <div className="text-[10px] text-text-tertiary mt-1">{x.l}</div>
+                </div>
+              ))}
+            </div>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04] text-center">
+                <div className={`text-sm font-display font-bold tabular-nums leading-none ${isBlackHorse ? 'text-amber-400' : 'text-text-secondary'}`}>
+                  {project.growthRate > 0 ? '↑' : ''}{project.growthRate.toFixed(1)}%
+                </div>
+                <div className="text-[10px] text-text-tertiary mt-1">日增速</div>
+              </div>
+              <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04] text-center">
+                <div className="text-sm font-display font-bold tabular-nums text-text-secondary leading-none">{fmt(project.forks)}</div>
+                <div className="text-[10px] text-text-tertiary mt-1">Forks</div>
+              </div>
+            </div>
+          </section>
+
+          {/* Topics */}
+          <section className="mb-6">
+            <h3 className="text-[10px] font-semibold text-text-tertiary uppercase tracking-widest mb-3">Topics</h3>
+            <div className="flex flex-wrap gap-1.5">
               {project.topics.map(t => (
-                <span key={t} className="text-[11px] px-2.5 py-1 rounded-lg bg-brand-500/8 text-brand-400 border border-brand-500/10">
+                <span key={t} className="text-[10px] px-2.5 py-1 rounded-lg bg-indigo-500/6 text-indigo-300 border border-indigo-500/10">
                   {t}
                 </span>
               ))}
             </div>
           </section>
 
-          {/* 元信息 */}
+          {/* Meta */}
           <section className="mb-6">
-            <h3 className="text-xs font-semibold text-text-secondary uppercase tracking-wider mb-3">项目信息</h3>
-            <div className="grid grid-cols-2 gap-3 text-[11px]">
+            <h3 className="text-[10px] font-semibold text-text-tertiary uppercase tracking-widest mb-3">项目信息</h3>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-[11px]">
               {[
-                { label: '编程语言', value: project.language },
-                { label: 'Forks', value: formatStar(project.forks) },
-                { label: '创建时间', value: formatDate(project.createdAt) },
-                { label: '排序维度', value: project.rank === 'daily' ? '每日' : project.rank === 'weekly' ? '每周' : '每月' },
-              ].map(({ label, value }) => (
-                <div key={label} className="flex justify-between py-2 border-b border-border-subtle">
-                  <span className="text-text-tertiary">{label}</span>
-                  <span className="text-text-secondary">{value}</span>
+                ['编程语言', project.language],
+                ['创建时间', fmtDate(project.createdAt)],
+                ['排序维度', project.rank === 'daily' ? '每日榜' : project.rank === 'weekly' ? '每周榜' : '月度榜'],
+                ['Owner', project.owner],
+              ].map(([k, v]) => (
+                <div key={k} className="flex justify-between py-1.5 border-b border-white/[0.03]">
+                  <span className="text-text-tertiary">{k}</span>
+                  <span className="text-text-secondary">{v}</span>
                 </div>
               ))}
             </div>
           </section>
 
-          {/* 操作按钮 */}
+          {/* Actions */}
           <div className="flex gap-3 mt-8">
             <a href={project.url} target="_blank" rel="noopener noreferrer"
               onClick={() => sound.play('confirm')}
-              className="flex-1 h-10 rounded-lg bg-brand-500 hover:bg-brand-600 text-white text-sm font-medium
+              className="flex-1 h-10 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-medium
                 flex items-center justify-center gap-2 transition-all duration-300">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" /></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
               在 GitHub 打开
             </a>
-            <button onClick={handleShare}
-              className="flex-1 h-10 rounded-lg border border-border-card hover:border-border-active bg-transparent text-text-secondary
-                text-sm font-medium flex items-center justify-center gap-2 transition-all duration-300">
+            <button
+              onClick={() => { sound.play('confirm'); navigator.clipboard?.writeText(project.url).catch(() => {}) }}
+              className="flex-1 h-10 rounded-lg border border-white/[0.06] hover:border-white/[0.15] bg-transparent
+                text-text-secondary text-sm font-medium flex items-center justify-center gap-2 transition-all duration-300">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" />
-                <path strokeLinecap="round" d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98" />
+                <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                <path strokeLinecap="round" d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/>
               </svg>
               复制链接
             </button>

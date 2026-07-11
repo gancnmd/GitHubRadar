@@ -9,6 +9,7 @@ export interface GitHubProject {
   starsToday: number
   starsThisWeek: number
   starsThisMonth: number
+  growthRate: number
   description: string
   topics: string[]
   createdAt: string
@@ -16,16 +17,20 @@ export interface GitHubProject {
   rank: 'daily' | 'weekly' | 'monthly'
 }
 
-export type SortKey = 'stars' | 'starsToday' | 'starsThisWeek' | 'starsThisMonth' | 'createdAt'
+export type SortKey = 'starsToday' | 'starsThisWeek' | 'starsThisMonth' | 'stars' | 'growthRate'
+
+export type NavMode = 'all' | 'today' | 'blackHorses'
 
 export interface FilterState {
-  category: string        // topic filter or 'all' / 'today'
+  navMode: NavMode
+  activeTopic: string | null
   sortBy: SortKey
   search: string
 }
 
 export interface TrendingData {
   generatedAt: string
+  source: string
   totalProjects: number
   projects: GitHubProject[]
 }
@@ -33,4 +38,5 @@ export interface TrendingData {
 export interface CategoryItem {
   key: string
   label: string
+  count: number
 }

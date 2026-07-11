@@ -15,6 +15,7 @@ export function clearCache(): void {
   cachedData = null
 }
 
+/** 从所有项目 topics 中提取高频标签（>=2 次），按频次降序 */
 export function extractCategories(projects: GitHubProject[]): CategoryItem[] {
   const topicCount: Record<string, number> = {}
 
@@ -24,23 +25,21 @@ export function extractCategories(projects: GitHubProject[]): CategoryItem[] {
     }
   }
 
-  // 只保留出现 >= 2 次的标签，按频次降序
-  const entries = Object.entries(topicCount)
+  return Object.entries(topicCount)
     .filter(([, count]) => count >= 2)
     .sort((a, b) => b[1] - a[1])
+    .map(([topic, count]) => ({ key: topic, label: topic, count }))
+}
 
-  return entries.map(([topic]) => ({
-    key: topic,
-    label: topic,
-  }))
+/** 黑马发现：低总Star(< 3000)但单日增速 > 3% */
+export function extractBlackHorses(projects: GitHubProject[]): GitHubProject[] {
+  return projects
+    .filter(p => p.stars < 3000 && p.growthRate > 3)
+    .sort((a, b) => b.growthRate - a.growthRate)
 }
 
 export function filterByTopic(projects: GitHubProject[], topic: string): GitHubProject[] {
   return projects.filter(p => p.topics.includes(topic))
-}
-
-export function filterByRank(projects: GitHubProject[], rank: 'daily' | 'weekly' | 'monthly'): GitHubProject[] {
-  return projects.filter(p => p.rank === rank)
 }
 
 export function sortProjects(projects: GitHubProject[], sortBy: string): GitHubProject[] {
@@ -54,10 +53,10 @@ export function sortProjects(projects: GitHubProject[], sortBy: string): GitHubP
       return sorted.sort((a, b) => b.starsThisMonth - a.starsThisMonth)
     case 'stars':
       return sorted.sort((a, b) => b.stars - a.stars)
-    case 'createdAt':
-      return sorted.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    case 'growthRate':
+      return sorted.sort((a, b) => b.growthRate - a.growthRate)
     default:
-      return sorted.sort((a, b) => b.starsThisMonth - a.starsThisMonth)
+      return sorted.sort((a, b) => b.starsToday - a.starsToday)
   }
 }
 
