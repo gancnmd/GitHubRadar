@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { useTranslation } from '../i18n'
+import SparklineChart from './SparklineChart'
 import type { GitHubProject } from '../types'
 import type { SoundType } from '../hooks/useSound'
 
@@ -99,6 +100,13 @@ export default function ProjectDetail({ project, onClose, isBlackHorse, isFavori
               <StarBar label={t('detail.weekNew')} value={project.starsThisWeek} maxVal={maxVal} color="#22d3ee" />
               <StarBar label={t('detail.monthNew')} value={project.starsThisMonth} maxVal={maxVal} color="#a78bfa" />
             </div>
+
+            {/* Star 增长迷你折线图 */}
+            <SparklineChart
+              starsToday={project.starsToday}
+              starsThisWeek={project.starsThisWeek}
+              starsThisMonth={project.starsThisMonth}
+            />
           </section>
 
           {/* 四维热度 */}

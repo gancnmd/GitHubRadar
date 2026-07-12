@@ -73,6 +73,25 @@ body { background: #06060c; color: var(--color-text-primary); overflow-x: hidden
   box-shadow: 0 0 15px rgba(245, 158, 11, 0.03);
 }
 
+/* === 3D 金属质感排名徽章 === */
+.metal-badge {
+  box-shadow:
+    0 2px 8px rgba(0,0,0,0.3),
+    0 1px 0 rgba(255,255,255,0.12) inset,
+    0 -1px 0 rgba(0,0,0,0.15) inset;
+}
+
+.metal-badge-dark {
+  box-shadow:
+    0 2px 6px rgba(0,0,0,0.4),
+    0 1px 0 rgba(255,255,255,0.06) inset,
+    0 -1px 0 rgba(0,0,0,0.2) inset;
+}
+
+.metal-text {
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5));
+}
+
 /* === TiltCard 3D 效果 === */
 .preserve-3d {
   transform-style: preserve-3d;

@@ -8,12 +8,44 @@ interface Particle {
   radius: number
 }
 
+interface ParticleBackgroundProps {
+  color?: string  // CSS color string e.g. 'rgba(99,102,241,0.3)'
+}
+
 const PARTICLE_COUNT = 60
 const LINE_DIST = 150
 const LINE_OPACITY = 0.06
 
-export default function ParticleBackground() {
+// Transition duration in frames (~60fps)
+const TRANSITION_FRAMES = 60
+
+export default function ParticleBackground({ color = 'rgba(99,102,241,0.3)' }: ParticleBackgroundProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const currentColorRef = useRef(color)
+  const targetColorRef = useRef(color)
+  const transitionRef = useRef(0) // 0 = settled, N = frames remaining
+
+  // Parse rgba string to components
+  function parseColor(c: string): [number, number, number, number] {
+    const match = c.match(/rgba?\((\d+),\s*(\d+),\s*(\d+),?\s*([\d.]+)?\)/)
+    if (match) return [+match[1], +match[2], +match[3], match[4] ? +match[4] : 1]
+    return [99, 102, 241, 0.3]
+  }
+
+  function lerpColor(from: [number,number,number,number], to: [number,number,number,number], t: number): string {
+    const r = Math.round(from[0] + (to[0] - from[0]) * t)
+    const g = Math.round(from[1] + (to[1] - from[1]) * t)
+    const b = Math.round(from[2] + (to[2] - from[2]) * t)
+    const a = from[3] + (to[3] - from[3]) * t
+    return `rgba(${r},${g},${b},${a.toFixed(3)})`
+  }
+
+  useEffect(() => {
+    targetColorRef.current = color
+    if (currentColorRef.current !== color) {
+      transitionRef.current = TRANSITION_FRAMES
+    }
+  }, [color])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -48,6 +80,32 @@ export default function ParticleBackground() {
       if (!ctx || !canvas) return
       ctx.clearRect(0, 0, w, h)
 
+      // Handle color transition
+      let particleColor: string
+      let lineColorBase: string
+
+      if (transitionRef.current > 0) {
+        const from = parseColor(currentColorRef.current)
+        const to = parseColor(targetColorRef.current)
+        const t = 1 - transitionRef.current / TRANSITION_FRAMES
+        const lerped = lerpColor(from, to, t)
+        particleColor = lerped
+        // Line color: same hue, lower alpha
+        const toLower = [...to] as [number,number,number,number]
+        toLower[3] = LINE_OPACITY
+        const fromLower = [...from] as [number,number,number,number]
+        fromLower[3] = LINE_OPACITY
+        lineColorBase = lerpColor(fromLower, toLower, t)
+        transitionRef.current--
+        if (transitionRef.current === 0) {
+          currentColorRef.current = targetColorRef.current
+        }
+      } else {
+        particleColor = currentColorRef.current
+        const [r, g, b] = parseColor(currentColorRef.current)
+        lineColorBase = `rgba(${r},${g},${b},${LINE_OPACITY})`
+      }
+
       // update + draw particles
       for (const p of particles) {
         p.x += p.vx; p.y += p.vy
@@ -58,7 +116,7 @@ export default function ParticleBackground() {
 
         ctx.beginPath()
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2)
-        ctx.fillStyle = 'rgba(99, 102, 241, 0.3)'
+        ctx.fillStyle = particleColor
         ctx.fill()
       }
 
@@ -73,7 +131,9 @@ export default function ParticleBackground() {
             ctx.beginPath()
             ctx.moveTo(particles[i].x, particles[i].y)
             ctx.lineTo(particles[j].x, particles[j].y)
-            ctx.strokeStyle = `rgba(99, 102, 241, ${alpha})`
+            // Override alpha for line
+            const [lr, lg, lb] = parseColor(lineColorBase)
+            ctx.strokeStyle = `rgba(${lr},${lg},${lb},${alpha.toFixed(3)})`
             ctx.lineWidth = 0.5
             ctx.stroke()
           }

@@ -7,6 +7,7 @@ import ProjectDetail from './components/ProjectDetail'
 import SkeletonCard from './components/SkeletonCard'
 import ShortcutOverlay from './components/ShortcutOverlay'
 import GlobalSearchResults from './components/GlobalSearchResults'
+import LanguageDonut from './components/LanguageDonut'
 import { useSound } from './hooks/useSound'
 import { useFavorites } from './hooks/useFavorites'
 import { useTranslation, type Lang } from './i18n'
@@ -25,6 +26,16 @@ const SORT_OPTIONS: { key: SortKey; icon: string; i18nKey: string }[] = [
   { key: 'growthRate',     icon: '📊', i18nKey: 'sort.growthRate' },
 ]
 
+function getParticleColor(navMode: NavMode, activeTopic: string | null): string {
+  if (activeTopic) return 'rgba(34,211,238,0.3)'   // 本周飙升 → 青色
+  switch (navMode) {
+    case 'all':       return 'rgba(99,102,241,0.3)'  // 品牌色
+    case 'today':     return 'rgba(52,211,153,0.3)'  // 绿色
+    case 'blackHorses': return 'rgba(245,158,11,0.3)' // 橙色
+    case 'favorites': return 'rgba(251,191,36,0.3)'  // 金色
+  }
+}
+
 function getFreshness(generatedAt: string, t: (k: string, vars?: Record<string, string | number>) => string): string {
   try {
     const gen = new Date(generatedAt).getTime()
@@ -37,6 +48,22 @@ function getFreshness(generatedAt: string, t: (k: string, vars?: Record<string, 
   } catch {
     return ''
   }
+}
+
+// Waterfall stagger config
+const waterfallVariants = {
+  exit: (i: number) => ({
+    opacity: 0,
+    scale: 0.92,
+    y: 20,
+    transition: { delay: i * 0.03, duration: 0.25, ease: 'easeIn' as const },
+  }),
+  enter: (i: number) => ({
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    transition: { delay: i * 0.04, duration: 0.4, ease: 'easeOut' as const },
+  }),
 }
 
 function App() {
@@ -58,12 +85,15 @@ function App() {
   const [debouncedQuery, setDebouncedQuery] = useState('')
   const [selectedProject, setSelectedProject] = useState<GitHubProject | null>(null)
 
-  // New states for Phase 4
+  // Phase 4 states
   const [searchMode, setSearchMode] = useState<SearchMode>('local')
   const [globalResults, setGlobalResults] = useState<GlobalSearchResult[]>([])
   const [globalLoading, setGlobalLoading] = useState(false)
   const [globalError, setGlobalError] = useState<string | null>(null)
   const [showShortcuts, setShowShortcuts] = useState(false)
+
+  // Track previous filter for waterfall animation key
+  const filterKey = `${navMode}-${activeTopic ?? 'none'}-${sortBy}-${debouncedQuery}`
 
   // 300ms debounce for local search
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -74,7 +104,6 @@ function App() {
 
   // Global search with debounce
   const globalDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const globalAbortRef = useRef<AbortController | null>(null)
   useEffect(() => {
     if (searchMode !== 'global' || !searchQuery.trim()) {
       setGlobalResults([])
@@ -180,6 +209,10 @@ function App() {
     return getFreshness(data.generatedAt, t)
   }, [data?.generatedAt, t])
 
+  const particleColor = useMemo(() =>
+    getParticleColor(navMode, activeTopic),
+  [navMode, activeTopic])
+
   const handleNav = useCallback((mode: NavMode) => {
     setNavMode(mode); setActiveTopic(null); setSortBy('starsToday'); sound.play('click')
   }, [sound])
@@ -233,7 +266,7 @@ function App() {
 
   return (
     <div className="min-h-screen bg-bg-deep relative">
-      <ParticleBackground />
+      <ParticleBackground color={particleColor} />
 
       <div className="relative z-10">
         {/* === Header === */}
@@ -252,7 +285,7 @@ function App() {
               </div>
             </div>
 
-            {/* 统计摘要 + 新鲜度 */}
+            {/* 统计摘要 + 新鲜度 + 语言环形图 */}
             <div className="flex items-center gap-3 text-[10px] text-text-tertiary shrink-0 px-2">
               <span className="text-text-disabled">|</span>
               <span>
@@ -268,6 +301,12 @@ function App() {
                     {freshness}
                   </span>
                 </>
+              )}
+              {/* 语言分布环形图 */}
+              {data?.projects && (
+                <div className="hidden lg:block shrink-0">
+                  <LanguageDonut projects={data.projects} />
+                </div>
               )}
             </div>
 
@@ -302,7 +341,6 @@ function App() {
                   bg-white/[0.03] border border-white/[0.05]
                   focus:border-indigo-500/30 focus:bg-white/[0.05] outline-none transition-all duration-300"/>
               <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                {/* Search mode toggle */}
                 <button
                   onClick={() => setSearchMode(m => m === 'local' ? 'global' : 'local')}
                   className={`h-5.5 px-2 rounded text-[9px] font-semibold transition-all duration-300 border
@@ -351,7 +389,6 @@ function App() {
                 </button>
               )
             })}
-            {/* 收藏导航（有收藏时显示） */}
             {favoriteCount > 0 && (
               <button onClick={() => handleNav('favorites')}
                 className={`shrink-0 h-6.5 px-3 rounded-md text-[11px] font-medium transition-all duration-300
@@ -420,7 +457,7 @@ function App() {
                 </div>
               )}
 
-              {/* 本地搜索结果 */}
+              {/* 本地搜索结果 - 瀑布流动画 */}
               {showLocalInHeader && filteredProjects.length > 0 ? (
                 <div className="space-y-3">
                   <div className="flex items-center gap-3 pb-2 animate-fade-in-up">
@@ -441,17 +478,31 @@ function App() {
                       <span className="text-[11px] text-text-tertiary">{t('stats.searchResult', { query: debouncedQuery })}</span>
                     )}
                   </div>
-                  {filteredProjects.map((project, idx) => (
-                    <ProjectCard
-                      key={project.id}
-                      project={project}
-                      index={idx}
-                      isBlackHorse={blackHorseIds.has(project.id)}
-                      isFavorite={isFavorite(project.id)}
-                      onToggleFavorite={() => toggleFavorite(project.id)}
-                      onSelect={p => { setSelectedProject(p); sound.play('click') }}
-                    />
-                  ))}
+
+                  <AnimatePresence mode="wait">
+                    <motion.div key={filterKey} className="space-y-3">
+                      {filteredProjects.map((project, idx) => (
+                        <motion.div
+                          key={project.id}
+                          custom={idx}
+                          variants={waterfallVariants}
+                          initial="enter"
+                          animate="enter"
+                          exit="exit"
+                          layout
+                        >
+                          <ProjectCard
+                            project={project}
+                            index={idx}
+                            isBlackHorse={blackHorseIds.has(project.id)}
+                            isFavorite={isFavorite(project.id)}
+                            onToggleFavorite={() => toggleFavorite(project.id)}
+                            onSelect={p => { setSelectedProject(p); sound.play('click') }}
+                          />
+                        </motion.div>
+                      ))}
+                    </motion.div>
+                  </AnimatePresence>
                 </div>
               ) : showLocalInHeader && filteredProjects.length === 0 ? (
                 <motion.div className="flex flex-col items-center justify-center py-20 text-text-tertiary" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
