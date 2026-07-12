@@ -72,5 +72,33 @@
   "sound": {
     "on": "Mute",
     "off": "Unmute"
+  },
+  "favorite": {
+    "add": "Favorite",
+    "remove": "Unfavorite",
+    "nav": "My Favorites",
+    "empty": "No favorites yet"
+  },
+  "searchMode": {
+    "local": "Local",
+    "global": "Global",
+    "rateLimited": "Rate limit exceeded, please try again later",
+    "error": "Search failed, check network connection"
+  },
+  "copy": {
+    "repoUrl": "Copy repo URL",
+    "copied": "Copied"
+  },
+  "contextMenu": {
+    "copyUrl": "Copy Repo URL",
+    "openGitHub": "Open in GitHub",
+    "favorite": "Favorite",
+    "unfavorite": "Unfavorite",
+    "viewDetail": "View Details"
+  },
+  "freshness": {
+    "minutesAgo": "Updated {n} min ago",
+    "hoursAgo": "Updated {n} hours ago",
+    "justNow": "Just now"
   }
 }

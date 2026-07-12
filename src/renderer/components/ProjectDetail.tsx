@@ -8,6 +8,8 @@ interface Props {
   project: GitHubProject
   onClose: () => void
   isBlackHorse: boolean
+  isFavorite: boolean
+  onToggleFavorite: () => void
   sound: { play: (t: SoundType) => void }
 }
 
@@ -38,7 +40,7 @@ function StarBar({ label, value, maxVal, color }: { label: string; value: number
   )
 }
 
-export default function ProjectDetail({ project, onClose, isBlackHorse, sound }: Props) {
+export default function ProjectDetail({ project, onClose, isBlackHorse, isFavorite, onToggleFavorite, sound }: Props) {
   const { t, lang } = useTranslation()
 
   useEffect(() => {
@@ -177,6 +179,18 @@ export default function ProjectDetail({ project, onClose, isBlackHorse, sound }:
                 <path strokeLinecap="round" d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/>
               </svg>
               {t('detail.copyLink')}
+            </button>
+            <button onClick={() => { onToggleFavorite(); sound.play('confirm') }}
+              className={`w-10 h-10 rounded-lg border flex items-center justify-center transition-all duration-300
+                ${isFavorite ? 'border-amber-500/25 bg-amber-500/10' : 'border-white/[0.06] hover:border-white/[0.15]'}`}
+              title={isFavorite ? t('favorite.remove') : t('favorite.add')}>
+              <svg width="16" height="16" viewBox="0 0 24 24"
+                fill={isFavorite ? '#f59e0b' : 'none'}
+                stroke={isFavorite ? '#f59e0b' : 'currentColor'}
+                strokeWidth={isFavorite ? '1.5' : '2'}
+                className={isFavorite ? '' : 'text-text-tertiary'}>
+                <path strokeLinecap="round" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+              </svg>
             </button>
           </div>
         </div>

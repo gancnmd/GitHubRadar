@@ -20,7 +20,9 @@ export interface GitHubProject {
 
 export type SortKey = 'starsToday' | 'starsThisWeek' | 'starsThisMonth' | 'stars' | 'growthRate'
 
-export type NavMode = 'all' | 'today' | 'blackHorses'
+export type NavMode = 'all' | 'today' | 'blackHorses' | 'favorites'
+
+export type SearchMode = 'local' | 'global'
 
 export interface FilterState {
   navMode: NavMode
@@ -40,4 +42,18 @@ export interface CategoryItem {
   key: string
   label: string
   count: number
+}
+
+export interface GlobalSearchResult {
+  id: number
+  fullName: string
+  owner: string
+  name: string
+  description: string
+  stars: number
+  forks: number
+  language: string
+  url: string
+  topics: string[]
+  createdAt: string
 }

@@ -4,13 +4,18 @@ import SplashScreen from './components/SplashScreen'
 import ParticleBackground from './components/ParticleBackground'
 import ProjectCard from './components/ProjectCard'
 import ProjectDetail from './components/ProjectDetail'
+import SkeletonCard from './components/SkeletonCard'
+import ShortcutOverlay from './components/ShortcutOverlay'
+import GlobalSearchResults from './components/GlobalSearchResults'
 import { useSound } from './hooks/useSound'
+import { useFavorites } from './hooks/useFavorites'
 import { useTranslation, type Lang } from './i18n'
 import {
   loadProjects, clearCache, extractCategories, extractBlackHorses,
   sortProjects, searchProjects, filterByTopic,
 } from './data/data-loader'
-import type { GitHubProject, SortKey, CategoryItem, TrendingData, NavMode } from './types'
+import { searchGitHub } from './services/github-api'
+import type { GitHubProject, SortKey, CategoryItem, TrendingData, NavMode, SearchMode, GlobalSearchResult } from './types'
 
 const SORT_OPTIONS: { key: SortKey; icon: string; i18nKey: string }[] = [
   { key: 'starsToday',     icon: '🔥', i18nKey: 'sort.starsToday' },
@@ -20,12 +25,27 @@ const SORT_OPTIONS: { key: SortKey; icon: string; i18nKey: string }[] = [
   { key: 'growthRate',     icon: '📊', i18nKey: 'sort.growthRate' },
 ]
 
+function getFreshness(generatedAt: string, t: (k: string, vars?: Record<string, string | number>) => string): string {
+  try {
+    const gen = new Date(generatedAt).getTime()
+    const now = Date.now()
+    const diffMin = Math.floor((now - gen) / 60000)
+    if (diffMin < 1) return t('freshness.justNow')
+    if (diffMin < 60) return t('freshness.minutesAgo', { n: diffMin })
+    const diffHr = Math.floor(diffMin / 60)
+    return t('freshness.hoursAgo', { n: diffHr })
+  } catch {
+    return ''
+  }
+}
+
 function App() {
   const { t, lang, setLang } = useTranslation()
   const [showSplash, setShowSplash] = useState(false)
   const [appReady, setAppReady] = useState(false)
   const sound = useSound()
   const [soundOn, setSoundOn] = useState(true)
+  const { favorites, toggleFavorite, isFavorite, favoriteCount } = useFavorites()
 
   const [data, setData] = useState<TrendingData | null>(null)
   const [loading, setLoading] = useState(true)
@@ -38,12 +58,49 @@ function App() {
   const [debouncedQuery, setDebouncedQuery] = useState('')
   const [selectedProject, setSelectedProject] = useState<GitHubProject | null>(null)
 
-  // 300ms debounce
+  // New states for Phase 4
+  const [searchMode, setSearchMode] = useState<SearchMode>('local')
+  const [globalResults, setGlobalResults] = useState<GlobalSearchResult[]>([])
+  const [globalLoading, setGlobalLoading] = useState(false)
+  const [globalError, setGlobalError] = useState<string | null>(null)
+  const [showShortcuts, setShowShortcuts] = useState(false)
+
+  // 300ms debounce for local search
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(() => {
     debounceRef.current = setTimeout(() => setDebouncedQuery(searchQuery), 300)
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current) }
   }, [searchQuery])
+
+  // Global search with debounce
+  const globalDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const globalAbortRef = useRef<AbortController | null>(null)
+  useEffect(() => {
+    if (searchMode !== 'global' || !searchQuery.trim()) {
+      setGlobalResults([])
+      setGlobalError(null)
+      setGlobalLoading(false)
+      return
+    }
+    globalDebounceRef.current = setTimeout(async () => {
+      setGlobalLoading(true)
+      setGlobalError(null)
+      try {
+        const results = await searchGitHub(searchQuery.trim())
+        setGlobalResults(results)
+      } catch (err: any) {
+        if (err.message === 'RATE_LIMITED') {
+          setGlobalError(t('searchMode.rateLimited'))
+        } else {
+          setGlobalError(t('searchMode.error'))
+        }
+        setGlobalResults([])
+      } finally {
+        setGlobalLoading(false)
+      }
+    }, 300)
+    return () => { if (globalDebounceRef.current) clearTimeout(globalDebounceRef.current) }
+  }, [searchQuery, searchMode])
 
   const fetchData = useCallback(async (isRefresh = false) => {
     try {
@@ -64,13 +121,11 @@ function App() {
     setShowSplash(false); setAppReady(true); fetchData()
   }, [fetchData])
 
-  // 动态分类
   const categories = useMemo<CategoryItem[]>(() => {
     if (!data?.projects) return []
     return extractCategories(data.projects)
   }, [data])
 
-  // 黑马列表
   const blackHorses = useMemo<GitHubProject[]>(() => {
     if (!data?.projects) return []
     return extractBlackHorses(data.projects)
@@ -78,12 +133,18 @@ function App() {
 
   const blackHorseIds = useMemo(() => new Set(blackHorses.map(p => p.id)), [blackHorses])
 
-  // 筛选 + 排序（使用 debouncedQuery）
+  const favProjects = useMemo<GitHubProject[]>(() => {
+    if (!data?.projects) return []
+    return data.projects.filter(p => favorites.has(p.id))
+  }, [data, favorites])
+
   const filteredProjects = useMemo(() => {
     if (!data?.projects) return []
-    let base: GitHubProject[]
 
-    if (navMode === 'blackHorses') {
+    let base: GitHubProject[]
+    if (navMode === 'favorites') {
+      base = favProjects
+    } else if (navMode === 'blackHorses') {
       base = blackHorses
     } else if (navMode === 'today') {
       base = data.projects.sort((a, b) => b.starsToday - a.starsToday)
@@ -99,11 +160,11 @@ function App() {
       return [...base].sort((a, b) => b.starsToday - a.starsToday)
     }
     if (navMode === 'today' && !debouncedQuery && sortBy === 'starsToday') return base
+    if (navMode === 'favorites' && !debouncedQuery) return base
 
     return sortProjects(base, sortBy)
-  }, [data, navMode, activeTopic, blackHorses, debouncedQuery, sortBy])
+  }, [data, navMode, activeTopic, blackHorses, debouncedQuery, sortBy, favProjects])
 
-  // 统计
   const stats = useMemo(() => {
     if (!data?.projects) return { total: 0, languages: 0, blackHorseCount: 0 }
     const langs = new Set(data.projects.map(p => p.language))
@@ -113,6 +174,11 @@ function App() {
       blackHorseCount: blackHorses.length,
     }
   }, [data, blackHorses])
+
+  const freshness = useMemo(() => {
+    if (!data?.generatedAt) return ''
+    return getFreshness(data.generatedAt, t)
+  }, [data?.generatedAt, t])
 
   const handleNav = useCallback((mode: NavMode) => {
     setNavMode(mode); setActiveTopic(null); setSortBy('starsToday'); sound.play('click')
@@ -126,12 +192,25 @@ function App() {
     sound.play('switch')
   }, [lang, setLang, sound])
 
-  // 键盘快捷键
+  // Keyboard shortcuts
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (showSplash) return
+      if (showShortcuts) {
+        if (e.key === 'Escape') setShowShortcuts(false)
+        return
+      }
       if (selectedProject) { if (e.key === 'Escape') setSelectedProject(null); return }
       if (e.key === 'r' || e.key === 'R') { fetchData(true); sound.play('whoosh') }
+      if (e.key === '?' && !(e.target instanceof HTMLInputElement)) {
+        e.preventDefault(); setShowShortcuts(true)
+      }
+      if (e.key === 'g' || e.key === 'G') {
+        if (!(e.target instanceof HTMLInputElement)) {
+          setSearchMode(m => m === 'local' ? 'global' : 'local')
+          sound.play('switch')
+        }
+      }
       if (e.key === '/' && !(e.target instanceof HTMLInputElement)) {
         e.preventDefault(); document.getElementById('search-input')?.focus()
       }
@@ -142,12 +221,15 @@ function App() {
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-  }, [showSplash, selectedProject, fetchData, sound])
+  }, [showSplash, selectedProject, fetchData, sound, showShortcuts])
 
   const toggleSound = useCallback(() => { sound.toggle(); setSoundOn(s => !s) }, [sound])
 
   if (showSplash) return <SplashScreen onComplete={handleSplashComplete} />
   if (!appReady) return null
+
+  const showGlobalInHeader = searchMode === 'global' && searchQuery.trim().length > 0
+  const showLocalInHeader = searchMode === 'local'
 
   return (
     <div className="min-h-screen bg-bg-deep relative">
@@ -170,12 +252,23 @@ function App() {
               </div>
             </div>
 
-            {/* 统计摘要条 */}
+            {/* 统计摘要 + 新鲜度 */}
             <div className="flex items-center gap-3 text-[10px] text-text-tertiary shrink-0 px-2">
               <span className="text-text-disabled">|</span>
               <span>
                 {t('stats.summary', { total: stats.total, blackHorses: stats.blackHorseCount, languages: stats.languages })}
               </span>
+              {freshness && (
+                <>
+                  <span className="text-text-disabled">|</span>
+                  <span className="flex items-center gap-1 text-text-tertiary/70">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="opacity-50">
+                      <circle cx="12" cy="12" r="10"/><path strokeLinecap="round" d="M12 6v6l4 2"/>
+                    </svg>
+                    {freshness}
+                  </span>
+                </>
+              )}
             </div>
 
             {/* 语言切换 */}
@@ -197,17 +290,30 @@ function App() {
               </svg>
             </button>
 
-            {/* 搜索 */}
+            {/* 搜索 + 模式切换 */}
             <div className="flex-1 max-w-sm relative ml-auto">
               <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-3 h-3 text-text-tertiary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeWidth="2" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/>
               </svg>
               <input id="search-input" type="text" placeholder={t('search.placeholder')} value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                className="w-full h-8 pl-8 pr-12 bg-white/[0.03] border border-white/[0.05] rounded-lg text-xs
+                className="w-full h-8 pl-8 pr-24 rounded-lg text-xs
                   text-text-primary placeholder:text-text-tertiary
+                  bg-white/[0.03] border border-white/[0.05]
                   focus:border-indigo-500/30 focus:bg-white/[0.05] outline-none transition-all duration-300"/>
-              <kbd className="absolute right-2 top-1/2 -translate-y-1/2 text-[9px] text-text-tertiary bg-white/[0.04] px-1 py-0.5 rounded border border-white/[0.05]">/</kbd>
+              <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                {/* Search mode toggle */}
+                <button
+                  onClick={() => setSearchMode(m => m === 'local' ? 'global' : 'local')}
+                  className={`h-5.5 px-2 rounded text-[9px] font-semibold transition-all duration-300 border
+                    ${searchMode === 'global'
+                      ? 'bg-cyan-500/10 text-cyan-400 border-cyan-500/25'
+                      : 'bg-white/[0.04] text-text-tertiary border-white/[0.05] hover:text-text-secondary'}`}
+                  title="G">
+                  {searchMode === 'global' ? t('searchMode.global') : t('searchMode.local')}
+                </button>
+                <kbd className="text-[9px] text-text-tertiary bg-white/[0.04] px-1 py-0.5 rounded border border-white/[0.05]">/</kbd>
+              </div>
             </div>
 
             {/* 音效 */}
@@ -222,7 +328,7 @@ function App() {
             </button>
           </div>
 
-          {/* === 五大核心分类 + 动态标签 === */}
+          {/* === 导航分类 === */}
           <nav className="max-w-[1100px] mx-auto px-6 h-9 flex items-center gap-1 overflow-x-auto scrollbar-none border-t border-white/[0.03]">
             {([
               ['all', 'nav.all'],
@@ -245,6 +351,17 @@ function App() {
                 </button>
               )
             })}
+            {/* 收藏导航（有收藏时显示） */}
+            {favoriteCount > 0 && (
+              <button onClick={() => handleNav('favorites')}
+                className={`shrink-0 h-6.5 px-3 rounded-md text-[11px] font-medium transition-all duration-300
+                  ${navMode === 'favorites' && !activeTopic
+                    ? 'bg-amber-500/10 text-amber-400 border border-amber-500/25'
+                    : 'text-text-tertiary hover:text-text-secondary border border-transparent hover:border-white/[0.06]'}`}>
+                ⭐ {t('favorite.nav')}
+                <span className="ml-0.5 text-[9px] opacity-70">({favoriteCount})</span>
+              </button>
+            )}
             <span className="text-text-disabled mx-1 opacity-20">|</span>
             {categories.map(cat => {
               const active = activeTopic === cat.key
@@ -280,48 +397,74 @@ function App() {
         {/* === 主体内容 === */}
         <main className="max-w-[1100px] mx-auto px-6 py-6">
           {loading ? (
-            <div className="flex items-center justify-center py-32">
-              <div className="flex flex-col items-center gap-4">
-                <div className="w-8 h-8 border-2 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin"/>
-                <p className="text-xs text-text-tertiary">{t('loading.text')}</p>
-              </div>
-            </div>
-          ) : filteredProjects.length > 0 ? (
             <div className="space-y-3">
-              <div className="flex items-center gap-3 pb-2 animate-fade-in-up">
-                <span className="text-[11px] text-text-tertiary">
-                  {t('stats.total', { total: filteredProjects.length })}
-                </span>
-                {navMode === 'blackHorses' && (
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-amber-500/8 text-amber-400/80 border border-amber-500/15">
-                    🐴 {t('stats.blackHorseTag')}
-                  </span>
-                )}
-                {debouncedQuery && (
-                  <span className="text-[11px] text-text-tertiary">{t('stats.searchResult', { query: debouncedQuery })}</span>
-                )}
-              </div>
-
-              {filteredProjects.map((project, idx) => (
-                <ProjectCard
-                  key={project.id}
-                  project={project}
-                  index={idx}
-                  isBlackHorse={blackHorseIds.has(project.id)}
-                  onSelect={p => { setSelectedProject(p); sound.play('click') }}
-                />
+              {Array.from({ length: 6 }).map((_, i) => (
+                <SkeletonCard key={i} />
               ))}
             </div>
           ) : (
-            <motion.div className="flex flex-col items-center justify-center py-20 text-text-tertiary" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-              <div className="w-16 h-16 rounded-full bg-white/[0.02] border border-white/[0.04] flex items-center justify-center mb-4">
-                <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
-                  <circle cx="11" cy="11" r="8"/><path strokeLinecap="round" d="M21 21l-4.35-4.35"/>
-                </svg>
-              </div>
-              <p className="text-sm">{t('empty.title')}</p>
-              <p className="text-xs mt-1">{t('empty.subtitle')}</p>
-            </motion.div>
+            <>
+              {/* 全局搜索结果（置顶） */}
+              {(searchMode === 'global' && searchQuery.trim()) && (
+                <div className="mb-6">
+                  <GlobalSearchResults
+                    results={globalResults}
+                    loading={globalLoading}
+                    query={debouncedQuery}
+                  />
+                  {globalError && (
+                    <div className="mt-3 p-3 rounded-lg bg-rose-500/5 border border-rose-500/15 text-[11px] text-rose-400">
+                      {globalError}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* 本地搜索结果 */}
+              {showLocalInHeader && filteredProjects.length > 0 ? (
+                <div className="space-y-3">
+                  <div className="flex items-center gap-3 pb-2 animate-fade-in-up">
+                    <span className="text-[11px] text-text-tertiary">
+                      {t('stats.total', { total: filteredProjects.length })}
+                    </span>
+                    {navMode === 'blackHorses' && (
+                      <span className="text-[10px] px-2 py-0.5 rounded bg-amber-500/8 text-amber-400/80 border border-amber-500/15">
+                        🐴 {t('stats.blackHorseTag')}
+                      </span>
+                    )}
+                    {navMode === 'favorites' && (
+                      <span className="text-[10px] px-2 py-0.5 rounded bg-amber-500/8 text-amber-400/80 border border-amber-500/15">
+                        ⭐ {t('favorite.nav')} ({favoriteCount})
+                      </span>
+                    )}
+                    {debouncedQuery && (
+                      <span className="text-[11px] text-text-tertiary">{t('stats.searchResult', { query: debouncedQuery })}</span>
+                    )}
+                  </div>
+                  {filteredProjects.map((project, idx) => (
+                    <ProjectCard
+                      key={project.id}
+                      project={project}
+                      index={idx}
+                      isBlackHorse={blackHorseIds.has(project.id)}
+                      isFavorite={isFavorite(project.id)}
+                      onToggleFavorite={() => toggleFavorite(project.id)}
+                      onSelect={p => { setSelectedProject(p); sound.play('click') }}
+                    />
+                  ))}
+                </div>
+              ) : showLocalInHeader && filteredProjects.length === 0 ? (
+                <motion.div className="flex flex-col items-center justify-center py-20 text-text-tertiary" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                  <div className="w-16 h-16 rounded-full bg-white/[0.02] border border-white/[0.04] flex items-center justify-center mb-4">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+                      <circle cx="11" cy="11" r="8"/><path strokeLinecap="round" d="M21 21l-4.35-4.35"/>
+                    </svg>
+                  </div>
+                  <p className="text-sm">{t('empty.title')}</p>
+                  <p className="text-xs mt-1">{t('empty.subtitle')}</p>
+                </motion.div>
+              ) : null}
+            </>
           )}
 
           {/* === 底部统计 === */}
@@ -344,9 +487,18 @@ function App() {
           <ProjectDetail
             project={selectedProject}
             isBlackHorse={blackHorseIds.has(selectedProject.id)}
+            isFavorite={isFavorite(selectedProject.id)}
+            onToggleFavorite={() => toggleFavorite(selectedProject.id)}
             onClose={() => { setSelectedProject(null); sound.play('click') }}
             sound={sound}
           />
+        )}
+      </AnimatePresence>
+
+      {/* === 快捷键蒙层 === */}
+      <AnimatePresence>
+        {showShortcuts && (
+          <ShortcutOverlay open={showShortcuts} onClose={() => setShowShortcuts(false)} />
         )}
       </AnimatePresence>
     </div>
