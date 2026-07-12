@@ -11,6 +11,7 @@ export interface GitHubProject {
   starsThisMonth: number
   growthRate: number
   description: string
+  description_zh?: string
   topics: string[]
   createdAt: string
   url: string

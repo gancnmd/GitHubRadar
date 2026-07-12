@@ -39,7 +39,7 @@ function StarBar({ label, value, maxVal, color }: { label: string; value: number
 }
 
 export default function ProjectDetail({ project, onClose, isBlackHorse, sound }: Props) {
-  const { t } = useTranslation()
+  const { t, lang } = useTranslation()
 
   useEffect(() => {
     document.body.style.overflow = 'hidden'
@@ -85,7 +85,9 @@ export default function ProjectDetail({ project, onClose, isBlackHorse, sound }:
           </div>
 
           {/* 描述 */}
-          <p className="text-sm text-text-secondary leading-relaxed mb-6">{project.description}</p>
+          <p className="text-sm text-text-secondary leading-relaxed mb-6">
+            {lang === 'zh' && project.description_zh ? project.description_zh : project.description}
+          </p>
 
           {/* Star 趋势柱状图 */}
           <section className="mb-6">

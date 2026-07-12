@@ -37,7 +37,7 @@ const LANG_COLORS: Record<string, string> = {
 }
 
 function ProjectCard({ project, index, isBlackHorse, onSelect }: Props) {
-  const { t } = useTranslation()
+  const { t, lang } = useTranslation()
   const rank = index + 1
   const r = getRankStyle(index)
   const handleClick = useCallback(() => onSelect(project), [project, onSelect])

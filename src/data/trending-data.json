@@ -24,7 +24,8 @@
       ],
       "createdAt": "2026-06-15",
       "url": "https://github.com/wonderwhy-er/DesktopCommanderMCP",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "面向Claude的MCP服务器，支持终端控制、文件搜索与差异编辑"
     },
     {
       "id": "macro",
@@ -47,7 +48,8 @@
       ],
       "createdAt": "2026-07-04",
       "url": "https://github.com/macro-inc/macro",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "统一工作界面，集成邮件/消息/任务/通话/Agent/PR/文档/CRM，共享AI记忆"
     },
     {
       "id": "openwiki",
@@ -70,7 +72,8 @@
       ],
       "createdAt": "2026-07-01",
       "url": "https://github.com/kdsz001/OpenWiki",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "Mac桌面AI知识管理工具，捕获剪贴板，构建个人wiki，获取AI洞察。"
     },
     {
       "id": "codex-desktop-linux",
@@ -93,7 +96,8 @@
       ],
       "createdAt": "2026-06-20",
       "url": "https://github.com/ilysenko/codex-desktop-linux",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "非官方ChatGPT Linux桌面应用，基于OpenAI官方macOS版本地构建"
     },
     {
       "id": "gemini-watermark-remover",
@@ -116,7 +120,8 @@
       ],
       "createdAt": "2026-06-25",
       "url": "https://github.com/GargantuaX/gemini-watermark-remover",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "纯浏览器端 Gemini AI 图像和视频无损去水印工具，使用数学精确的反向 Alpha 混合算法。"
     },
     {
       "id": "paradisedb",
@@ -140,7 +145,8 @@
       ],
       "createdAt": "2026-06-15",
       "url": "https://github.com/t8y2/dbx",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "20MB，轻量级跨平台数据库客户端，支持 MySQL、PostgreSQL、SQLite、Redis、MongoDB、DuckDB 等。"
     },
     {
       "id": "token-tracker",
@@ -164,7 +170,8 @@
       ],
       "createdAt": "2026-07-02",
       "url": "https://github.com/cogenth/token-tracker",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "🛰️ CLI 工具，追踪 AI 编码代理的 token 使用情况，支持 OpenCode、Claude Code、Codex、Gemini。全球排行榜 + 2D/3D 贡献图。"
     },
     {
       "id": "meetily",
@@ -188,7 +195,8 @@
       ],
       "createdAt": "2026-06-25",
       "url": "https://github.com/meetily/Meetily",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "隐私优先的AI会议助手，4倍速转录、说话人分离、本地摘要，100%离线运行"
     },
     {
       "id": "tencentdb-agent-memory",
@@ -212,7 +220,8 @@
       ],
       "createdAt": "2026-06-20",
       "url": "https://github.com/TencentCloud/TencentDB-Agent-Memory",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "腾讯云 Agent Memory，为 AI Agent 提供完全本地的长期记忆，4 层渐进式流水线，零外部 API 依赖。"
     },
     {
       "id": "officecli",
@@ -236,7 +245,8 @@
       ],
       "createdAt": "2026-07-01",
       "url": "https://github.com/officecli/OfficeCLI",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "首个专为 AI 代理打造的 Office 套件。免费、开源、单二进制文件、无需安装 Office 即可读写 Word/Excel/PPT。"
     },
     {
       "id": "whatsapp-jaspers",
@@ -259,7 +269,8 @@
       ],
       "createdAt": "2026-07-03",
       "url": "https://github.com/fbsamples/whatsapp-business-jaspers-market",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "WhatsApp Business API 示例应用 — Jasper's Market"
     },
     {
       "id": "vercel-agent-harness",
@@ -282,7 +293,8 @@
       ],
       "createdAt": "2026-07-04",
       "url": "https://github.com/vercel-labs/agent-harness",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "Agent 性能优化系统，技能、直觉、记忆、安全，支持 Claude Code、Codex、Cursor。"
     },
     {
       "id": "openshell",
@@ -306,7 +318,8 @@
       ],
       "createdAt": "2026-06-25",
       "url": "https://github.com/openshell-ai/OpenShell",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "OpenShell - 为自主 AI 代理提供的安全私有运行时。"
     },
     {
       "id": "gemini-cli",
@@ -330,7 +343,8 @@
       ],
       "createdAt": "2026-06-20",
       "url": "https://github.com/google-gemini/gemini-cli",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "强大的 AI 编码代理，为终端而生。"
     },
     {
       "id": "claude-code-pentest",
@@ -354,7 +368,8 @@
       ],
       "createdAt": "2026-06-28",
       "url": "https://github.com/security-ai/claude-code-pentest",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "开源 AI 渗透测试工具，发现并修复应用漏洞。"
     },
     {
       "id": "larkcli",
@@ -378,7 +393,8 @@
       ],
       "createdAt": "2026-07-05",
       "url": "https://github.com/larksuite/larkcli",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "飞书/Lark 官方 CLI 工具，覆盖消息、文档、多维表格、日历、邮件等 200+ 命令和 20+ AI Agent Skills。"
     },
     {
       "id": "vercel-skills",
@@ -402,7 +418,8 @@
       ],
       "createdAt": "2026-07-05",
       "url": "https://github.com/vercel/skills",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "Vercel 官方 Agent Skills 集合 — 用 AI 部署、监控和优化。"
     },
     {
       "id": "tailhook",
@@ -426,7 +443,8 @@
       ],
       "createdAt": "2026-06-30",
       "url": "https://github.com/entireio/cli",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "CLI工具，挂载Git工作流以自动捕获AI Agent会话记录"
     },
     {
       "id": "deepcode-cli",
@@ -450,7 +468,8 @@
       ],
       "createdAt": "2026-07-02",
       "url": "https://github.com/lessweb/deepcode-cli",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "专为 deepseek-v4 模型优化的终端 AI 编码助手，支持深度思考、推理强度控制以及 Agent Skills。"
     },
     {
       "id": "stitch-skills",
@@ -474,7 +493,8 @@
       ],
       "createdAt": "2026-06-25",
       "url": "https://github.com/google-labs-code/stitch-skills",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "Google Stitch MCP 的 Agent Skills 库，兼容主流AI编码工具"
     },
     {
       "id": "folia-major",
@@ -498,7 +518,8 @@
       ],
       "createdAt": "2026-07-03",
       "url": "https://github.com/chthollyphile/folia-major",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "专注于绚丽的歌词动画效果的本地音乐播放器，支持 navidrome/第三方网易云。"
     },
     {
       "id": "astryx",
@@ -522,7 +543,8 @@
       ],
       "createdAt": "2026-07-03",
       "url": "https://github.com/facebook/astryx",
-      "rank": "weekly"
+      "rank": "weekly",
+      "description_zh": "Facebook 开源设计系统，完全可定制，Agent 就绪。"
     },
     {
       "id": "claude-video",
@@ -545,7 +567,8 @@
       ],
       "createdAt": "2026-06-28",
       "url": "https://github.com/bradautomates/claude-video",
-      "rank": "weekly"
+      "rank": "weekly",
+      "description_zh": "赋予 Claude 观看任何视频的能力。/watch 命令下载、提取帧、转写。"
     },
     {
       "id": "cubesandbox",
@@ -570,7 +593,8 @@
       ],
       "createdAt": "2026-06-22",
       "url": "https://github.com/TencentCloud/CubeSandbox",
-      "rank": "weekly"
+      "rank": "weekly",
+      "description_zh": "腾讯云即时、并发、安全、轻量级 AI Agent 沙箱。"
     },
     {
       "id": "pocket-tts",
@@ -594,7 +618,8 @@
       ],
       "createdAt": "2026-06-25",
       "url": "https://github.com/kyutai-labs/pocket-tts",
-      "rank": "weekly"
+      "rank": "weekly",
+      "description_zh": "一款能装进 CPU（和口袋）的 TTS 模型。轻量级文本转语音。"
     },
     {
       "id": "romm",
@@ -618,7 +643,8 @@
       ],
       "createdAt": "2025-12-01",
       "url": "https://github.com/rommapp/romm",
-      "rank": "weekly"
+      "rank": "weekly",
+      "description_zh": "精美、强大的自托管 ROM 管理器和播放器。"
     },
     {
       "id": "dbx",
@@ -642,7 +668,8 @@
       ],
       "createdAt": "2026-06-15",
       "url": "https://github.com/t8y2/dbx",
-      "rank": "weekly"
+      "rank": "weekly",
+      "description_zh": "20MB，轻量级跨平台数据库客户端。支持 MySQL、PostgreSQL、SQLite、Redis、MongoDB、DuckDB。"
     },
     {
       "id": "archify",
@@ -666,7 +693,8 @@
       ],
       "createdAt": "2026-07-01",
       "url": "https://github.com/tt-a1i/archify",
-      "rank": "weekly"
+      "rank": "weekly",
+      "description_zh": "Any agent Skill: 生成精美架构图，支持暗色/亮色主题切换和 PNG/JPEG/WebP/SVG 导出。"
     },
     {
       "id": "dotnet-skills",
@@ -690,7 +718,8 @@
       ],
       "createdAt": "2026-06-30",
       "url": "https://github.com/dotnet/skills",
-      "rank": "weekly"
+      "rank": "weekly",
+      "description_zh": ".NET 官方 AI 编码代理技能库。"
     },
     {
       "id": "speech-to-speech",
@@ -715,7 +744,8 @@
       ],
       "createdAt": "2026-06-28",
       "url": "https://github.com/huggingface/speech-to-speech",
-      "rank": "weekly"
+      "rank": "weekly",
+      "description_zh": "用开源模型构建本地语音代理。"
     },
     {
       "id": "agentsview",
@@ -739,7 +769,8 @@
       ],
       "createdAt": "2026-06-25",
       "url": "https://github.com/kenn-io/agentsview",
-      "rank": "weekly"
+      "rank": "weekly",
+      "description_zh": "本地优先的 AI 编码代理会话搜索、分析和 Token 使用统计，支持 Claude Code、Codex 等 20+ 代理。"
     },
     {
       "id": "awesome-harness",
@@ -763,7 +794,8 @@
       ],
       "createdAt": "2026-06-28",
       "url": "https://github.com/ai-boost/awesome-harness-engineering",
-      "rank": "weekly"
+      "rank": "weekly",
+      "description_zh": "AI Agent 工程精选列表：工具、模式、评估、记忆、MCP、权限、可观测性和编排。"
     },
     {
       "id": "omniget",
@@ -787,7 +819,8 @@
       ],
       "createdAt": "2026-06-20",
       "url": "https://github.com/tonhowtf/omniget",
-      "rank": "weekly"
+      "rank": "weekly",
+      "description_zh": "开源桌面应用，下载、组织和学习媒体。支持 Tauri+Rust+Svelte，PDF/EPUB 阅读器，yt-dlp 1800+ 站点。"
     },
     {
       "id": "wealthfolio",
@@ -811,7 +844,8 @@
       ],
       "createdAt": "2026-06-15",
       "url": "https://github.com/wealthfolio/wealthfolio",
-      "rank": "weekly"
+      "rank": "weekly",
+      "description_zh": "精美、私密、本地优先的个人理财追踪器。投资、净资产、支出和模拟。"
     },
     {
       "id": "omnigraph",
@@ -835,7 +869,8 @@
       ],
       "createdAt": "2026-07-01",
       "url": "https://github.com/ModernRelay/omnigraph",
-      "rank": "weekly"
+      "rank": "weekly",
+      "description_zh": "Lakehouse 原生图引擎，支持 Git 风格工作流。"
     },
     {
       "id": "zvec",
@@ -859,7 +894,8 @@
       ],
       "createdAt": "2026-06-20",
       "url": "https://github.com/alibaba/zvec",
-      "rank": "weekly"
+      "rank": "weekly",
+      "description_zh": "阿里巴巴轻量级、闪电般快速的进程内向量数据库。"
     },
     {
       "id": "terax-ai",
@@ -883,7 +919,8 @@
       ],
       "createdAt": "2026-06-25",
       "url": "https://github.com/crynta/terax-ai",
-      "rank": "weekly"
+      "rank": "weekly",
+      "description_zh": "轻量级（7MB）终端优先的 AI 原生开发工作空间。"
     },
     {
       "id": "berkshire-ai",
@@ -907,7 +944,8 @@
       ],
       "createdAt": "2026-06-28",
       "url": "https://github.com/value-invest-ai/berkshire-ai",
-      "rank": "weekly"
+      "rank": "weekly",
+      "description_zh": "AI 时代的伯克希尔：巴菲特·芒格·段永平·李录四大师方法论 + 多Agent并行研究。"
     },
     {
       "id": "treehouse",
@@ -930,7 +968,8 @@
       ],
       "createdAt": "2026-07-02",
       "url": "https://github.com/kunchenguid/treehouse",
-      "rank": "weekly"
+      "rank": "weekly",
+      "description_zh": "无需管理 worktree 即可管理 worktree。"
     },
     {
       "id": "airgorah",
@@ -954,7 +993,8 @@
       ],
       "createdAt": "2026-06-28",
       "url": "https://github.com/martin-olivier/airgorah",
-      "rank": "weekly"
+      "rank": "weekly",
+      "description_zh": "基于 aircrack-ng 工具套件的 WiFi 安全审计软件。"
     },
     {
       "id": "adk-go",
@@ -978,7 +1018,8 @@
       ],
       "createdAt": "2026-06-18",
       "url": "https://github.com/google/adk-go",
-      "rank": "weekly"
+      "rank": "weekly",
+      "description_zh": "Google 开源 Go 工具包，用于构建、评估和部署复杂的 AI 代理。"
     },
     {
       "id": "claude-code-skill-collection",
@@ -1002,7 +1043,8 @@
       ],
       "createdAt": "2026-06-25",
       "url": "https://github.com/skill-collector/claude-code-skill-collection",
-      "rank": "weekly"
+      "rank": "weekly",
+      "description_zh": "345个Claude Code Skills与Agent Skills合集，覆盖工程/营销/产品/合规"
     },
     {
       "id": "system-prompts-leaks",
@@ -1026,7 +1068,8 @@
       ],
       "createdAt": "2026-06-10",
       "url": "https://github.com/asgeirtj/system_prompts_leaks",
-      "rank": "monthly"
+      "rank": "monthly",
+      "description_zh": "提取主流AI模型的System Prompts合集，定期更新"
     },
     {
       "id": "ai-website-cloner",
@@ -1050,7 +1093,8 @@
       ],
       "createdAt": "2026-06-10",
       "url": "https://github.com/JCodesMore/ai-website-cloner-template",
-      "rank": "monthly"
+      "rank": "monthly",
+      "description_zh": "用一条命令克隆任何网站，使用 AI 编码代理。"
     },
     {
       "id": "orca",
@@ -1074,7 +1118,8 @@
       ],
       "createdAt": "2026-06-12",
       "url": "https://github.com/stablyai/orca",
-      "rank": "monthly"
+      "rank": "monthly",
+      "description_zh": "Orca - 并行代理舰队工作空间。使用自己的订阅运行任何编码代理。"
     },
     {
       "id": "omniroute",
@@ -1098,7 +1143,8 @@
       ],
       "createdAt": "2026-06-10",
       "url": "https://github.com/diegosouzapw/OmniRoute",
-      "rank": "monthly"
+      "rank": "monthly",
+      "description_zh": "永不停歇地编码。免费 AI 网关：一个端点，231+ 提供商。连接到免费的 Claude/GPT/Gemini。"
     },
     {
       "id": "page-agent",
@@ -1123,7 +1169,8 @@
       ],
       "createdAt": "2026-06-10",
       "url": "https://github.com/alibaba/page-agent",
-      "rank": "monthly"
+      "rank": "monthly",
+      "description_zh": "阿里巴巴 JavaScript 页面内 GUI 代理。用自然语言控制 Web 界面。"
     },
     {
       "id": "trek",
@@ -1147,7 +1194,8 @@
       ],
       "createdAt": "2026-06-18",
       "url": "https://github.com/mauriceboe/TREK",
-      "rank": "monthly"
+      "rank": "monthly",
+      "description_zh": "自托管旅行/行程规划器，支持实时协作、交互式地图、PWA。"
     },
     {
       "id": "hiring-agent",
@@ -1171,7 +1219,8 @@
       ],
       "createdAt": "2026-06-14",
       "url": "https://github.com/interviewstreet/hiring-agent",
-      "rank": "monthly"
+      "rank": "monthly",
+      "description_zh": "AI 代理，用于评估和评分简历。"
     },
     {
       "id": "no-mistakes",
@@ -1195,7 +1244,8 @@
       ],
       "createdAt": "2026-06-08",
       "url": "https://github.com/kunchenguid/no-mistakes",
-      "rank": "monthly"
+      "rank": "monthly",
+      "description_zh": "git push no-mistakes — 在常见 Git 错误发生前阻止它们。"
     },
     {
       "id": "iroh",
@@ -1219,7 +1269,8 @@
       ],
       "createdAt": "2026-06-05",
       "url": "https://github.com/n0-computer/iroh",
-      "rank": "monthly"
+      "rank": "monthly",
+      "description_zh": "IP 地址会变，改用密钥拨号。为你的应用添加 QUIC + NAT 穿透的库。"
     },
     {
       "id": "cs2-dumper",
@@ -1243,7 +1294,8 @@
       ],
       "createdAt": "2026-06-25",
       "url": "https://github.com/a2x/cs2-dumper",
-      "rank": "monthly"
+      "rank": "monthly",
+      "description_zh": "CS2 游戏数据偏移提取工具"
     },
     {
       "name": "OpenDevin",
@@ -1266,7 +1318,8 @@
       "createdAt": "2026-03-15",
       "url": "https://github.com/OpenDevin/OpenDevin",
       "rank": "daily",
-      "id": "supp-0"
+      "id": "supp-0",
+      "description_zh": "🐚 OpenDevin：少写代码，多创造。AI 软件工程师代理。"
     },
     {
       "name": "continue",
@@ -1290,7 +1343,8 @@
       "createdAt": "2025-11-01",
       "url": "https://github.com/continuedev/continue",
       "rank": "daily",
-      "id": "supp-1"
+      "id": "supp-1",
+      "description_zh": "⏩ Continue 是领先的开源 AI 代码助手。可连接任何模型和上下文。"
     },
     {
       "name": "open-interpreter",
@@ -1314,7 +1368,8 @@
       "createdAt": "2025-06-01",
       "url": "https://github.com/open-interpreter/open-interpreter",
       "rank": "daily",
-      "id": "supp-2"
+      "id": "supp-2",
+      "description_zh": "计算机上的自然语言界面。让 LLM 运行代码。"
     },
     {
       "name": "llama.cpp",
@@ -1338,7 +1393,8 @@
       "createdAt": "2025-03-01",
       "url": "https://github.com/ggerganov/llama.cpp",
       "rank": "daily",
-      "id": "supp-3"
+      "id": "supp-3",
+      "description_zh": "LLM 推理引擎，C/C++ 实现。在消费级硬件上运行 LLM。"
     },
     {
       "name": "gpt-pilot",
@@ -1362,7 +1418,8 @@
       "createdAt": "2025-09-01",
       "url": "https://github.com/Pythagora-io/gpt-pilot",
       "rank": "daily",
-      "id": "supp-4"
+      "id": "supp-4",
+      "description_zh": "第一个真正的 AI 开发者。GPT Pilot 从零开始构建整个应用。"
     },
     {
       "name": "mindsdb",
@@ -1386,7 +1443,8 @@
       "createdAt": "2025-07-01",
       "url": "https://github.com/mindsdb/mindsdb",
       "rank": "daily",
-      "id": "supp-5"
+      "id": "supp-5",
+      "description_zh": "从企业数据构建 AI 的平台。连接任何数据源，用 SQL 创建 AI 模型。"
     },
     {
       "name": "jan",
@@ -1410,7 +1468,8 @@
       "createdAt": "2025-10-01",
       "url": "https://github.com/janhq/jan",
       "rank": "daily",
-      "id": "supp-6"
+      "id": "supp-6",
+      "description_zh": "Jan 是一个开源 ChatGPT 替代品，100% 离线运行在您的计算机上。"
     },
     {
       "name": "localai",
@@ -1434,7 +1493,8 @@
       "createdAt": "2025-08-01",
       "url": "https://github.com/mudler/LocalAI",
       "rank": "daily",
-      "id": "supp-7"
+      "id": "supp-7",
+      "description_zh": "🤖 免费开源 OpenAI 替代品。自托管、社区驱动、本地优先。"
     },
     {
       "name": "tabby",
@@ -1458,7 +1518,8 @@
       "createdAt": "2025-06-01",
       "url": "https://github.com/TabbyML/tabby",
       "rank": "daily",
-      "id": "supp-8"
+      "id": "supp-8",
+      "description_zh": "自托管 AI 编码助手。GitHub Copilot 的开源本地替代方案。"
     },
     {
       "name": "dify",
@@ -1482,7 +1543,8 @@
       "createdAt": "2025-04-01",
       "url": "https://github.com/langgenius/dify",
       "rank": "daily",
-      "id": "supp-9"
+      "id": "supp-9",
+      "description_zh": "Dify 是一个开源 LLM 应用开发平台。直观的界面结合 AI 工作流、RAG 管道、Agent 能力。"
     },
     {
       "name": "browser-use",
@@ -1506,7 +1568,8 @@
       "createdAt": "2025-11-15",
       "url": "https://github.com/browser-use/browser-use",
       "rank": "daily",
-      "id": "supp-10"
+      "id": "supp-10",
+      "description_zh": "让 AI 代理能够使用浏览器。让网站对 AI 代理可访问。"
     },
     {
       "name": "cursor",
@@ -1530,7 +1593,8 @@
       "createdAt": "2025-06-15",
       "url": "https://github.com/getcursor/cursor",
       "rank": "daily",
-      "id": "supp-11"
+      "id": "supp-11",
+      "description_zh": "以 AI 为先的代码编辑器。"
     },
     {
       "name": "composio",
@@ -1554,7 +1618,8 @@
       "createdAt": "2025-12-01",
       "url": "https://github.com/ComposioHQ/composio",
       "rank": "daily",
-      "id": "supp-12"
+      "id": "supp-12",
+      "description_zh": "Composio 为 AI 代理提供工具和集成。连接 250+ 应用。"
     },
     {
       "name": "swarm",
@@ -1578,7 +1643,8 @@
       "createdAt": "2025-10-15",
       "url": "https://github.com/openai/swarm",
       "rank": "daily",
-      "id": "supp-13"
+      "id": "supp-13",
+      "description_zh": "OpenAI Swarm：教育框架，探索轻量级多代理编排。"
     },
     {
       "name": "aider",
@@ -1602,7 +1668,8 @@
       "createdAt": "2025-07-15",
       "url": "https://github.com/paul-gauthier/aider",
       "rank": "daily",
-      "id": "supp-14"
+      "id": "supp-14",
+      "description_zh": "aider 是终端中的 AI 结对编程。"
     },
     {
       "name": "lazygit",
@@ -1626,7 +1693,8 @@
       "createdAt": "2024-06-01",
       "url": "https://github.com/jesseduffield/lazygit",
       "rank": "daily",
-      "id": "supp-15"
+      "id": "supp-15",
+      "description_zh": "终端 UI 中 Git 命令的简单方式。"
     },
     {
       "name": "neovim",
@@ -1649,7 +1717,8 @@
       "createdAt": "2023-01-01",
       "url": "https://github.com/neovim/neovim",
       "rank": "daily",
-      "id": "supp-16"
+      "id": "supp-16",
+      "description_zh": "Vim-fork 专注于可扩展性和可用性。"
     },
     {
       "name": "ghostty",
@@ -1672,7 +1741,8 @@
       "createdAt": "2025-11-01",
       "url": "https://github.com/ghostty-org/ghostty",
       "rank": "daily",
-      "id": "supp-17"
+      "id": "supp-17",
+      "description_zh": "👻 Ghostty 是一个快速、功能丰富、跨平台的终端模拟器。"
     },
     {
       "name": "ripgrep",
@@ -1695,7 +1765,8 @@
       "createdAt": "2023-06-01",
       "url": "https://github.com/BurntSushi/ripgrep",
       "rank": "daily",
-      "id": "supp-18"
+      "id": "supp-18",
+      "description_zh": "ripgrep 递归搜索目录以查找正则表达式模式，同时尊重你的 gitignore。"
     },
     {
       "name": "fd",
@@ -1718,7 +1789,8 @@
       "createdAt": "2023-03-01",
       "url": "https://github.com/sharkdp/fd",
       "rank": "daily",
-      "id": "supp-19"
+      "id": "supp-19",
+      "description_zh": "一种简单、快速、用户友好的 find 替代方案。"
     },
     {
       "name": "bat",
@@ -1741,7 +1813,8 @@
       "createdAt": "2022-09-01",
       "url": "https://github.com/sharkdp/bat",
       "rank": "daily",
-      "id": "supp-20"
+      "id": "supp-20",
+      "description_zh": "支持语法高亮和 Git 集成的 cat(1) 克隆。"
     },
     {
       "name": "delta",
@@ -1765,7 +1838,8 @@
       "createdAt": "2023-08-01",
       "url": "https://github.com/dandavison/delta",
       "rank": "daily",
-      "id": "supp-21"
+      "id": "supp-21",
+      "description_zh": "语法高亮的 Git 和 diff 输出的查看器。"
     },
     {
       "name": "starship",
@@ -1789,7 +1863,8 @@
       "createdAt": "2023-04-01",
       "url": "https://github.com/starship/starship",
       "rank": "daily",
-      "id": "supp-22"
+      "id": "supp-22",
+      "description_zh": "☄🌌️ 适用于任何 Shell 的最小、极快、高度可定制的提示符。"
     },
     {
       "name": "zoxide",
@@ -1813,7 +1888,8 @@
       "createdAt": "2024-02-01",
       "url": "https://github.com/ajeetdsouza/zoxide",
       "rank": "daily",
-      "id": "supp-23"
+      "id": "supp-23",
+      "description_zh": "更智能的 cd 命令，受 z 启发。"
     },
     {
       "name": "fzf",
@@ -1836,7 +1912,8 @@
       "createdAt": "2022-06-01",
       "url": "https://github.com/junegunn/fzf",
       "rank": "daily",
-      "id": "supp-24"
+      "id": "supp-24",
+      "description_zh": "🌸 通用命令行模糊查找器。"
     },
     {
       "name": "svelte",
@@ -1860,7 +1937,8 @@
       "createdAt": "2022-01-01",
       "url": "https://github.com/sveltejs/svelte",
       "rank": "daily",
-      "id": "supp-25"
+      "id": "supp-25",
+      "description_zh": "电子增强型 Web 应用框架"
     },
     {
       "name": "astro",
@@ -1884,7 +1962,8 @@
       "createdAt": "2025-01-01",
       "url": "https://github.com/withastro/astro",
       "rank": "daily",
-      "id": "supp-26"
+      "id": "supp-26",
+      "description_zh": "内容驱动网站的网络框架。"
     },
     {
       "name": "htmx",
@@ -1908,7 +1987,8 @@
       "createdAt": "2024-03-01",
       "url": "https://github.com/bigskysoftware/htmx",
       "rank": "daily",
-      "id": "supp-27"
+      "id": "supp-27",
+      "description_zh": "</> htmx - 高功率 HTML 工具。"
     },
     {
       "name": "ui",
@@ -1932,7 +2012,8 @@
       "createdAt": "2024-08-01",
       "url": "https://github.com/shadcn-ui/ui",
       "rank": "daily",
-      "id": "supp-28"
+      "id": "supp-28",
+      "description_zh": "精美设计的组件，可复制粘贴到你的应用中。开源。"
     },
     {
       "name": "nuxt",
@@ -1956,7 +2037,8 @@
       "createdAt": "2023-01-01",
       "url": "https://github.com/nuxt/nuxt",
       "rank": "daily",
-      "id": "supp-29"
+      "id": "supp-29",
+      "description_zh": "直观的 Vue 框架。"
     },
     {
       "name": "kubernetes",
@@ -1980,7 +2062,8 @@
       "createdAt": "2018-06-01",
       "url": "https://github.com/kubernetes/kubernetes",
       "rank": "daily",
-      "id": "supp-30"
+      "id": "supp-30",
+      "description_zh": "生产级容器编排。"
     },
     {
       "name": "ollama",
@@ -2004,7 +2087,8 @@
       "createdAt": "2024-06-01",
       "url": "https://github.com/ollama/ollama",
       "rank": "daily",
-      "id": "supp-31"
+      "id": "supp-31",
+      "description_zh": "轻松在本地运行大型语言模型。"
     },
     {
       "name": "nix",
@@ -2027,7 +2111,8 @@
       "createdAt": "2023-06-01",
       "url": "https://github.com/NixOS/nix",
       "rank": "daily",
-      "id": "supp-32"
+      "id": "supp-32",
+      "description_zh": "Nix，纯函数式包管理器。"
     },
     {
       "name": "dokku",
@@ -2051,7 +2136,8 @@
       "createdAt": "2022-01-01",
       "url": "https://github.com/dokku/dokku",
       "rank": "daily",
-      "id": "supp-33"
+      "id": "supp-33",
+      "description_zh": "一个你能拥有的极简 PaaS。Docker 驱动的 Heroku 替代品。"
     },
     {
       "name": "tailscale",
@@ -2075,7 +2161,8 @@
       "createdAt": "2024-04-01",
       "url": "https://github.com/tailscale/tailscale",
       "rank": "daily",
-      "id": "supp-34"
+      "id": "supp-34",
+      "description_zh": "最简单、最安全的使用 WireGuard 和 2FA 的方式。"
     },
     {
       "name": "rust",
@@ -2098,7 +2185,8 @@
       "createdAt": "2018-01-01",
       "url": "https://github.com/rust-lang/rust",
       "rank": "daily",
-      "id": "supp-35"
+      "id": "supp-35",
+      "description_zh": "赋予每个人构建可靠高效软件的能力。"
     },
     {
       "name": "tokio",
@@ -2121,7 +2209,8 @@
       "createdAt": "2022-01-01",
       "url": "https://github.com/tokio-rs/tokio",
       "rank": "daily",
-      "id": "supp-36"
+      "id": "supp-36",
+      "description_zh": "用 Rust 编写可靠网络应用的运行时。"
     },
     {
       "name": "tauri",
@@ -2145,7 +2234,8 @@
       "createdAt": "2023-06-01",
       "url": "https://github.com/tauri-apps/tauri",
       "rank": "daily",
-      "id": "supp-37"
+      "id": "supp-37",
+      "description_zh": "用 Web 前端构建更小、更快、更安全的桌面应用。"
     },
     {
       "name": "iced",
@@ -2168,7 +2258,8 @@
       "createdAt": "2023-03-01",
       "url": "https://github.com/iced-rs/iced",
       "rank": "daily",
-      "id": "supp-38"
+      "id": "supp-38",
+      "description_zh": "受 Elm 启发的 Rust 跨平台 GUI 库。"
     },
     {
       "name": "metasploit-framework",
@@ -2191,7 +2282,8 @@
       "createdAt": "2015-01-01",
       "url": "https://github.com/rapid7/metasploit-framework",
       "rank": "daily",
-      "id": "supp-39"
+      "id": "supp-39",
+      "description_zh": "Metasploit 框架。世界最常用的渗透测试框架。"
     },
     {
       "name": "nuclei",
@@ -2215,7 +2307,8 @@
       "createdAt": "2023-01-01",
       "url": "https://github.com/projectdiscovery/nuclei",
       "rank": "daily",
-      "id": "supp-40"
+      "id": "supp-40",
+      "description_zh": "快速、可定制的漏洞扫描器。"
     },
     {
       "name": "sqlmap",
@@ -2238,7 +2331,8 @@
       "createdAt": "2018-01-01",
       "url": "https://github.com/sqlmapproject/sqlmap",
       "rank": "daily",
-      "id": "supp-41"
+      "id": "supp-41",
+      "description_zh": "自动 SQL 注入和数据库接管工具。"
     },
     {
       "name": "hydra",
@@ -2261,7 +2355,8 @@
       "createdAt": "2015-01-01",
       "url": "https://github.com/vanhauser-thc/thc-hydra",
       "rank": "daily",
-      "id": "supp-42"
+      "id": "supp-42",
+      "description_zh": "Hydra - 并行登录破解器。"
     },
     {
       "name": "duckdb",
@@ -2285,7 +2380,8 @@
       "createdAt": "2023-06-01",
       "url": "https://github.com/duckdb/duckdb",
       "rank": "daily",
-      "id": "supp-43"
+      "id": "supp-43",
+      "description_zh": "DuckDB 是一个分析型进程内 SQL 数据库管理系统。"
     },
     {
       "name": "sqlite",
@@ -2308,7 +2404,8 @@
       "createdAt": "2020-01-01",
       "url": "https://github.com/sqlite/sqlite",
       "rank": "daily",
-      "id": "supp-44"
+      "id": "supp-44",
+      "description_zh": "官方 SQLite 源代码仓库。"
     },
     {
       "name": "surrealdb",
@@ -2332,7 +2429,8 @@
       "createdAt": "2024-03-01",
       "url": "https://github.com/surrealdb/surrealdb",
       "rank": "daily",
-      "id": "supp-45"
+      "id": "supp-45",
+      "description_zh": "超现实数据库。为 Web、移动和无服务器打造的终极云数据库。"
     },
     {
       "name": "milvus",
@@ -2356,7 +2454,8 @@
       "createdAt": "2023-09-01",
       "url": "https://github.com/milvus-io/milvus",
       "rank": "daily",
-      "id": "supp-46"
+      "id": "supp-46",
+      "description_zh": "云原生向量数据库，为 AI 应用提供动力。"
     },
     {
       "name": "meilisearch",
@@ -2380,7 +2479,8 @@
       "createdAt": "2023-06-01",
       "url": "https://github.com/meilisearch/meilisearch",
       "rank": "daily",
-      "id": "supp-47"
+      "id": "supp-47",
+      "description_zh": "⚡ 闪电般快速的搜索引擎，极易集成。"
     },
     {
       "name": "expo",
@@ -2404,7 +2504,8 @@
       "createdAt": "2022-06-01",
       "url": "https://github.com/expo/expo",
       "rank": "daily",
-      "id": "supp-48"
+      "id": "supp-48",
+      "description_zh": "使用 React 构建通用原生应用的开源平台。"
     },
     {
       "name": "flutter",
@@ -2428,7 +2529,8 @@
       "createdAt": "2018-01-01",
       "url": "https://github.com/flutter/flutter",
       "rank": "daily",
-      "id": "supp-49"
+      "id": "supp-49",
+      "description_zh": "Google 的 UI 工具包，从单一代码库构建移动、Web 和桌面应用。"
     },
     {
       "name": "react-native",
@@ -2452,7 +2554,8 @@
       "createdAt": "2017-01-01",
       "url": "https://github.com/facebook/react-native",
       "rank": "daily",
-      "id": "supp-50"
+      "id": "supp-50",
+      "description_zh": "使用 React 构建原生应用。"
     },
     {
       "name": "stagehand",
@@ -2476,7 +2579,8 @@
       "createdAt": "2026-01-10",
       "url": "https://github.com/browserbase/stagehand",
       "rank": "daily",
-      "id": "supp-51"
+      "id": "supp-51",
+      "description_zh": "AI 驱动的 Web 自动化框架，兼容 Playwright。"
     },
     {
       "name": "v0",
@@ -2500,7 +2604,8 @@
       "createdAt": "2026-03-01",
       "url": "https://github.com/vercel-labs/v0",
       "rank": "daily",
-      "id": "supp-52"
+      "id": "supp-52",
+      "description_zh": "Vercel v0 开源版 — 用自然语言生成 UI。"
     },
     {
       "name": "mastra",
@@ -2524,7 +2629,8 @@
       "createdAt": "2026-02-20",
       "url": "https://github.com/mastra-ai/mastra",
       "rank": "daily",
-      "id": "supp-53"
+      "id": "supp-53",
+      "description_zh": "TypeScript 的 AI 代理框架。构建、测试和部署 AI 代理。"
     },
     {
       "name": "CopilotKit",
@@ -2548,7 +2654,8 @@
       "createdAt": "2025-12-01",
       "url": "https://github.com/CopilotKit/CopilotKit",
       "rank": "daily",
-      "id": "supp-54"
+      "id": "supp-54",
+      "description_zh": "React UI + 用于 AI 副驾驶和 AI 代理的优雅基础设施。"
     },
     {
       "name": "screenpipe",
@@ -2572,7 +2679,8 @@
       "createdAt": "2025-11-01",
       "url": "https://github.com/mediar-ai/screenpipe",
       "rank": "daily",
-      "id": "supp-55"
+      "id": "supp-55",
+      "description_zh": "24/7 本地 AI 屏幕和麦克风录制。构建上下文化的 AI 应用。"
     },
     {
       "name": "bolt.diy",
@@ -2596,7 +2704,8 @@
       "createdAt": "2026-01-20",
       "url": "https://github.com/stackblitz-labs/bolt.diy",
       "rank": "daily",
-      "id": "supp-56"
+      "id": "supp-56",
+      "description_zh": "用 AI 在浏览器中提示、运行、编辑和部署全栈 Web 应用。"
     },
     {
       "name": "windsurf",
@@ -2620,7 +2729,8 @@
       "createdAt": "2026-02-01",
       "url": "https://github.com/codeiumdev/windsurf",
       "rank": "daily",
-      "id": "supp-57"
+      "id": "supp-57",
+      "description_zh": "Windsurf — AI Flow 范式，Codeium 驱动的 IDE"
     },
     {
       "name": "langchain",
@@ -2644,7 +2754,8 @@
       "createdAt": "2024-01-01",
       "url": "https://github.com/langchain-ai/langchain",
       "rank": "daily",
-      "id": "supp-58"
+      "id": "supp-58",
+      "description_zh": "🦜🔗 通过组合性构建 LLM 应用。"
     },
     {
       "id": "more-1",
@@ -2668,7 +2779,8 @@
       ],
       "createdAt": "2025-10-01",
       "url": "https://github.com/unclecode/crawl4ai",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "🔥🕷️ Crawl4AI：开源 LLM 友好的 Web 爬虫和抓取器。"
     },
     {
       "id": "more-2",
@@ -2692,7 +2804,8 @@
       ],
       "createdAt": "2026-01-15",
       "url": "https://github.com/topoteretes/cognee",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "确定性记忆引擎，为 AI 应用和代理提供动力。"
     },
     {
       "id": "more-3",
@@ -2716,7 +2829,8 @@
       ],
       "createdAt": "2025-09-01",
       "url": "https://github.com/mem0ai/mem0",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "AI 应用的记忆层 — 个性化的 AI 体验。"
     },
     {
       "id": "more-4",
@@ -2740,7 +2854,8 @@
       ],
       "createdAt": "2025-11-01",
       "url": "https://github.com/crewAIInc/crewAI",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "🤖 CrewAI：尖端的多代理 AI 框架。"
     },
     {
       "id": "more-5",
@@ -2764,7 +2879,8 @@
       ],
       "createdAt": "2024-03-01",
       "url": "https://github.com/Significant-Gravitas/AutoGPT",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "AutoGPT 是 AI 代理的愿景：可访问、强大、实用。"
     },
     {
       "id": "more-6",
@@ -2788,7 +2904,8 @@
       ],
       "createdAt": "2025-08-01",
       "url": "https://github.com/langflow-ai/langflow",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "Langflow 是一个用于 RAG 和多代理 AI 应用的可视化框架。"
     },
     {
       "id": "more-7",
@@ -2812,7 +2929,8 @@
       ],
       "createdAt": "2023-06-01",
       "url": "https://github.com/n8n-io/n8n",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "免费、开源、公平代码的工作流自动化工具。"
     },
     {
       "id": "more-8",
@@ -2836,7 +2954,8 @@
       ],
       "createdAt": "2024-09-01",
       "url": "https://github.com/twentyhq/twenty",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "现代化的开源 CRM，Salesforce 替代品。"
     },
     {
       "id": "more-9",
@@ -2860,7 +2979,8 @@
       ],
       "createdAt": "2024-01-01",
       "url": "https://github.com/makeplane/plane",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "🔥 开源项目管理工具。JIRA/Linear 替代品。"
     },
     {
       "id": "more-10",
@@ -2884,7 +3004,8 @@
       ],
       "createdAt": "2023-01-01",
       "url": "https://github.com/appwrite/appwrite",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "Firebase 的后端即服务开源替代品。"
     },
     {
       "id": "more-11",
@@ -2908,7 +3029,8 @@
       ],
       "createdAt": "2023-01-01",
       "url": "https://github.com/supabase/supabase",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "开源的 Firebase 替代品。"
     },
     {
       "id": "more-14",
@@ -2932,7 +3054,8 @@
       ],
       "createdAt": "2023-09-01",
       "url": "https://github.com/pocketbase/pocketbase",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "开源后端，1 文件即可运行。"
     },
     {
       "id": "more-16",
@@ -2956,7 +3079,8 @@
       ],
       "createdAt": "2025-05-01",
       "url": "https://github.com/lobehub/lobe-chat",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "🤯 Lobe Chat - 开源现代化 AI 聊天框架。"
     },
     {
       "id": "more-18",
@@ -2980,7 +3104,8 @@
       ],
       "createdAt": "2024-10-01",
       "url": "https://github.com/open-webui/open-webui",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "用户友好的 AI 界面。自托管的 WebUI。支持 Ollama 和 OpenAI。"
     },
     {
       "id": "more-21",
@@ -3004,7 +3129,8 @@
       ],
       "createdAt": "2024-05-01",
       "url": "https://github.com/immich-app/immich",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "高性能自托管照片和视频管理解决方案。"
     },
     {
       "id": "more-25",
@@ -3028,7 +3154,8 @@
       ],
       "createdAt": "2024-07-01",
       "url": "https://github.com/oven-sh/bun",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "难以置信的快速 JavaScript 运行时、打包器、测试运行器和包管理器。"
     },
     {
       "id": "more-30",
@@ -3052,7 +3179,8 @@
       ],
       "createdAt": "2025-08-01",
       "url": "https://github.com/astral-sh/uv",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "极快的 Python 包和项目管理器，用 Rust 编写。"
     },
     {
       "id": "more-31",
@@ -3076,7 +3204,8 @@
       ],
       "createdAt": "2024-10-01",
       "url": "https://github.com/astral-sh/ruff",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "极快的 Python linter 和代码格式化器。"
     },
     {
       "id": "more-32",
@@ -3100,7 +3229,8 @@
       ],
       "createdAt": "2024-06-01",
       "url": "https://github.com/pola-rs/polars",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "Dataframes 由多线程查询引擎驱动。"
     },
     {
       "id": "more-39",
@@ -3124,7 +3254,8 @@
       ],
       "createdAt": "2024-05-01",
       "url": "https://github.com/comfyanonymous/ComfyUI",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "最强大、模块化的扩散模型 GUI。"
     },
     {
       "id": "more-44",
@@ -3148,7 +3279,8 @@
       ],
       "createdAt": "2024-02-01",
       "url": "https://github.com/localsend/localsend",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "开源跨平台 AirDrop 替代品。"
     },
     {
       "id": "more-47",
@@ -3172,7 +3304,8 @@
       ],
       "createdAt": "2022-06-01",
       "url": "https://github.com/fatedier/frp",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "快速反向代理，帮助将 NAT 或防火墙后的本地服务器暴露到互联网。"
     },
     {
       "id": "more-50",
@@ -3196,7 +3329,8 @@
       ],
       "createdAt": "2024-11-01",
       "url": "https://github.com/zed-industries/zed",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "高性能、多人代码编辑器。"
     },
     {
       "id": "more-55",
@@ -3220,7 +3354,8 @@
       ],
       "createdAt": "2026-05-15",
       "url": "https://github.com/ai-christianson/ra-aid",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "RA.Aid - 用 LangGraph 构建的 AI 软件开发代理。"
     },
     {
       "id": "more-56",
@@ -3244,7 +3379,8 @@
       ],
       "createdAt": "2025-12-01",
       "url": "https://github.com/cline/cline",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "VS Code 中的自主编码代理。在编辑器中直接创建/编辑文件、执行命令、使用浏览器。"
     },
     {
       "id": "more-57",
@@ -3268,7 +3404,8 @@
       ],
       "createdAt": "2026-06-20",
       "url": "https://github.com/ptah-sh/FactoryOps",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "AI DevOps 自我修复平台。自动检测并修复基础设施故障。"
     },
     {
       "id": "more-58",
@@ -3292,7 +3429,8 @@
       ],
       "createdAt": "2026-06-22",
       "url": "https://github.com/lmnr-ai/deepsite",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "开源 AI 网站构建器。从提示生成生产就绪的网站。"
     },
     {
       "id": "more-59",
@@ -3316,7 +3454,8 @@
       ],
       "createdAt": "2026-06-25",
       "url": "https://github.com/kunkunsh/kunkun",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "开源、跨平台、可扩展的应用启动器。"
     },
     {
       "id": "more-60",
@@ -3340,7 +3479,8 @@
       ],
       "createdAt": "2026-04-01",
       "url": "https://github.com/frdel/agent-zero",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "Agent Zero - 个人 AI 代理框架。"
     },
     {
       "id": "more-68",
@@ -3365,7 +3505,8 @@
       ],
       "createdAt": "2024-10-01",
       "url": "https://github.com/siyuan-note/siyuan",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "隐私优先的个人知识管理系统，支持细粒度块级引用和 Markdown 所见即所得。"
     },
     {
       "id": "more-71",
@@ -3389,7 +3530,8 @@
       ],
       "createdAt": "2024-07-01",
       "url": "https://github.com/toeverything/AFFiNE",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "下一代知识库，将规划、排序和创建融为一体。Notion 和 Miro 的替代品。"
     },
     {
       "id": "more-72",
@@ -3413,7 +3555,8 @@
       ],
       "createdAt": "2023-09-01",
       "url": "https://github.com/nocodb/nocodb",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "🔥 开源 Airtable 替代品。"
     },
     {
       "id": "more-79",
@@ -3437,7 +3580,8 @@
       ],
       "createdAt": "2023-03-01",
       "url": "https://github.com/microsoft/playwright",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "Playwright 是可靠的端到端 Web 测试框架。"
     },
     {
       "id": "more-84",
@@ -3461,7 +3605,8 @@
       ],
       "createdAt": "2023-06-01",
       "url": "https://github.com/vitejs/vite",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "下一代前端工具。"
     },
     {
       "id": "more-89",
@@ -3486,7 +3631,8 @@
       ],
       "createdAt": "2020-01-01",
       "url": "https://github.com/apache/echarts",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "Apache ECharts 是一个强大的、交互式的图表和数据可视化库。"
     },
     {
       "id": "more-97",
@@ -3510,7 +3656,8 @@
       ],
       "createdAt": "2026-04-01",
       "url": "https://github.com/langgenius/dify-plugin-sdk",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "Dify 插件 SDK — 构建、发布和变现 Dify 插件。"
     },
     {
       "id": "more-98",
@@ -3534,7 +3681,8 @@
       ],
       "createdAt": "2026-05-20",
       "url": "https://github.com/sandwichdev/sandwich",
-      "rank": "daily"
+      "rank": "daily",
+      "description_zh": "Sandwich - 开源的多 AI 代理沙箱和测试平台。"
     }
   ]
 }
