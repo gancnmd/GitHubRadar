@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg-deep: #080b14;
+  --color-bg-deep: #06060c;
   --color-bg-base: #0a0d1a;
   --color-bg-elevated: #111522;
   --color-bg-card: #14182a;
@@ -34,7 +34,7 @@
 
 * { -webkit-font-smoothing: antialiased; }
 html { scroll-behavior: smooth; }
-body { background: #080b14; color: var(--color-text-primary); overflow-x: hidden; }
+body { background: #06060c; color: var(--color-text-primary); overflow-x: hidden; }
 
 ::-webkit-scrollbar { width: 4px; height: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
@@ -73,6 +73,39 @@ body { background: #080b14; color: var(--color-text-primary); overflow-x: hidden
   box-shadow: 0 0 15px rgba(245, 158, 11, 0.03);
 }
 
+/* === TiltCard 3D 效果 === */
+.preserve-3d {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.card-shine {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.75rem;
+}
+
+.card-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(255, 255, 255, 0.03) 25%,
+    transparent 55%
+  );
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.card-shine:hover::after {
+  opacity: 1;
+}
+
 /* === 动画 === */
 @keyframes fadeInUp {
   from { opacity: 0; transform: translateY(24px); }
@@ -90,3 +123,9 @@ body { background: #080b14; color: var(--color-text-primary); overflow-x: hidden
   to { transform: rotate(360deg); }
 }
 .animate-spin-slow { animation: spin-slow 1.5s linear infinite; }
+
+/* === 虚拟列表滚动条 === */
+.virtual-list-scroll::-webkit-scrollbar { width: 4px; }
+.virtual-list-scroll::-webkit-scrollbar-track { background: transparent; }
+.virtual-list-scroll::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.15); border-radius: 2px; }
+.virtual-list-scroll::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.25); }

@@ -1,0 +1,76 @@
+{
+  "app": {
+    "title": "OpenCompass",
+    "subtitle": "Daily GitHub Trending Monitor",
+    "splashSubtitle": "Discovering Cutting-edge Projects"
+  },
+  "nav": {
+    "all": "All",
+    "today": "Hot Today",
+    "blackHorses": "Dark Horses",
+    "sort": "Sort",
+    "sortBy": "Sort: ",
+    "refresh": "Refresh Data"
+  },
+  "sort": {
+    "starsToday": "Hot Today",
+    "stars": "Total Stars",
+    "starsThisWeek": "Weekly Surge",
+    "starsThisMonth": "Monthly Dark Horse",
+    "growthRate": "Daily Growth"
+  },
+  "search": {
+    "placeholder": "Search projects, languages, tags..."
+  },
+  "stats": {
+    "total": "{total} projects",
+    "languages": "{count} languages",
+    "source": "Data from GitHub Trending",
+    "blackHorseTag": "Dark Horse Found",
+    "searchResult": "Search \"{query}\"",
+    "summary": "{total} projects · {blackHorses} dark horses · {languages} languages"
+  },
+  "blackHorse": {
+    "label": "Dark Horse",
+    "tag": "Dark Horse"
+  },
+  "detail": {
+    "trendTitle": "Trend",
+    "todayNew": "Today",
+    "weekNew": "This Week",
+    "monthNew": "This Month",
+    "heatData": "Stats",
+    "totalStars": "Total Stars",
+    "today": "Today",
+    "thisWeek": "Week",
+    "thisMonth": "Month",
+    "growthRate": "Daily Growth",
+    "forks": "Forks",
+    "topics": "Topics",
+    "projectInfo": "Project Info",
+    "language": "Language",
+    "createdAt": "Created",
+    "rankDim": "Rank",
+    "owner": "Owner",
+    "rankDaily": "Daily",
+    "rankWeekly": "Weekly",
+    "rankMonthly": "Monthly",
+    "openGitHub": "Open on GitHub",
+    "copyLink": "Copy Link"
+  },
+  "footer": {
+    "collected": "{total} projects tracked",
+    "shortcuts": "Shortcuts: R Refresh · 1-5 Sort · / Search · Esc Close"
+  },
+  "empty": {
+    "title": "No matching projects found",
+    "subtitle": "Try a different keyword or category"
+  },
+  "loading": {
+    "text": "Loading data..."
+  },
+  "sound": {
+    "on": "Mute",
+    "off": "Unmute"
+  }
+}

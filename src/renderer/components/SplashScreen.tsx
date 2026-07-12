@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { useTranslation } from '../i18n'
 
 interface SplashScreenProps {
   onComplete: () => void
 }
 
 export default function SplashScreen({ onComplete }: SplashScreenProps) {
+  const { t } = useTranslation()
   const [phase, setPhase] = useState<'logo' | 'reveal' | 'done'>('logo')
   const [progress, setProgress] = useState(0)
 
   useEffect(() => {
-    // 模拟加载进度
     const timer = setInterval(() => {
       setProgress(p => {
         if (p >= 100) { clearInterval(timer); return 100 }
@@ -18,7 +19,6 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
       })
     }, 80)
 
-    // 动画时序
     const t1 = setTimeout(() => setPhase('reveal'), 1200)
     const t2 = setTimeout(() => setPhase('done'), 2000)
     const t3 = setTimeout(() => onComplete(), 2500)
@@ -62,14 +62,10 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
               animate={{ rotate: phase === 'logo' ? [0, 360] : 360 }}
               transition={phase === 'logo' ? { duration: 3, repeat: Infinity, ease: 'linear' } : { duration: 0.8, ease: 'easeOut' }}
             >
-              {/* 外圈 */}
               <div className="absolute inset-0 rounded-full border-2 border-brand-400/30" />
-              {/* 十字指针 */}
               <div className="absolute top-1/2 left-1/2 w-16 h-[2px] bg-gradient-to-r from-transparent via-brand-400 to-brand-400 -translate-x-1/2 -translate-y-1/2" />
               <div className="absolute top-1/2 left-1/2 h-16 w-[2px] bg-gradient-to-b from-brand-400 via-brand-400 to-transparent -translate-x-1/2 -translate-y-1/2" />
-              {/* 中心点 */}
               <div className="absolute top-1/2 left-1/2 w-2.5 h-2.5 rounded-full bg-brand-400 shadow-lg shadow-brand-400/50 -translate-x-1/2 -translate-y-1/2" />
-              {/* N 标记 */}
               <span className="absolute top-1.5 left-1/2 -translate-x-1/2 text-[10px] font-bold text-brand-400">N</span>
             </motion.div>
 
@@ -78,7 +74,7 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
               <motion.h1
                 className="text-3xl font-display font-bold tracking-tight bg-gradient-to-r from-brand-400 via-accent-violet to-accent-cyan bg-clip-text text-transparent mb-2"
               >
-                开源指南针
+                {t('app.title')}
               </motion.h1>
               <motion.p
                 className="text-sm text-text-tertiary tracking-widest uppercase"
@@ -104,7 +100,7 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
               />
             </div>
             <p className="text-center text-[11px] text-text-tertiary mt-3 tracking-wider">
-              发现前沿科技项目
+              {t('app.splashSubtitle')}
             </p>
           </motion.div>
         </motion.div>

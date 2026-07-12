@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { motion } from 'framer-motion'
+import { useTranslation } from '../i18n'
 import type { GitHubProject } from '../types'
 import type { SoundType } from '../hooks/useSound'
 
@@ -38,6 +39,8 @@ function StarBar({ label, value, maxVal, color }: { label: string; value: number
 }
 
 export default function ProjectDetail({ project, onClose, isBlackHorse, sound }: Props) {
+  const { t } = useTranslation()
+
   useEffect(() => {
     document.body.style.overflow = 'hidden'
     return () => { document.body.style.overflow = '' }
@@ -73,7 +76,7 @@ export default function ProjectDetail({ project, onClose, isBlackHorse, sound }:
                 <h2 className="text-lg font-display font-bold text-text-primary truncate">{project.name}</h2>
                 {isBlackHorse && (
                   <span className="shrink-0 text-[10px] px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                    🐴 黑马项目
+                    🐴 {t('blackHorse.tag')}
                   </span>
                 )}
               </div>
@@ -86,23 +89,23 @@ export default function ProjectDetail({ project, onClose, isBlackHorse, sound }:
 
           {/* Star 趋势柱状图 */}
           <section className="mb-6">
-            <h3 className="text-[10px] font-semibold text-text-tertiary uppercase tracking-widest mb-3">热度趋势</h3>
+            <h3 className="text-[10px] font-semibold text-text-tertiary uppercase tracking-widest mb-3">{t('detail.trendTitle')}</h3>
             <div className="space-y-2 p-3 rounded-xl bg-white/[0.02] border border-white/[0.04]">
-              <StarBar label="今日新增" value={project.starsToday} maxVal={maxVal} color="#34d399" />
-              <StarBar label="本周新增" value={project.starsThisWeek} maxVal={maxVal} color="#22d3ee" />
-              <StarBar label="月度新增" value={project.starsThisMonth} maxVal={maxVal} color="#a78bfa" />
+              <StarBar label={t('detail.todayNew')} value={project.starsToday} maxVal={maxVal} color="#34d399" />
+              <StarBar label={t('detail.weekNew')} value={project.starsThisWeek} maxVal={maxVal} color="#22d3ee" />
+              <StarBar label={t('detail.monthNew')} value={project.starsThisMonth} maxVal={maxVal} color="#a78bfa" />
             </div>
           </section>
 
           {/* 四维热度 */}
           <section className="mb-6">
-            <h3 className="text-[10px] font-semibold text-text-tertiary uppercase tracking-widest mb-3">热度数据</h3>
+            <h3 className="text-[10px] font-semibold text-text-tertiary uppercase tracking-widest mb-3">{t('detail.heatData')}</h3>
             <div className="grid grid-cols-4 gap-2">
               {[
-                { l: '总 Star', v: project.stars, c: '#f1f1f7' },
-                { l: '今日', v: project.starsToday, c: '#34d399' },
-                { l: '本周', v: project.starsThisWeek, c: '#22d3ee' },
-                { l: '月度', v: project.starsThisMonth, c: '#a78bfa' },
+                { l: t('detail.totalStars'), v: project.stars, c: '#f1f1f7' },
+                { l: t('detail.today'), v: project.starsToday, c: '#34d399' },
+                { l: t('detail.thisWeek'), v: project.starsThisWeek, c: '#22d3ee' },
+                { l: t('detail.thisMonth'), v: project.starsThisMonth, c: '#a78bfa' },
               ].map(x => (
                 <div key={x.l} className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04] text-center">
                   <div className="text-sm font-display font-bold tabular-nums leading-none" style={{ color: x.c }}>{fmt(x.v)}</div>
@@ -115,22 +118,22 @@ export default function ProjectDetail({ project, onClose, isBlackHorse, sound }:
                 <div className={`text-sm font-display font-bold tabular-nums leading-none ${isBlackHorse ? 'text-amber-400' : 'text-text-secondary'}`}>
                   {project.growthRate > 0 ? '↑' : ''}{project.growthRate.toFixed(1)}%
                 </div>
-                <div className="text-[10px] text-text-tertiary mt-1">日增速</div>
+                <div className="text-[10px] text-text-tertiary mt-1">{t('detail.growthRate')}</div>
               </div>
               <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04] text-center">
                 <div className="text-sm font-display font-bold tabular-nums text-text-secondary leading-none">{fmt(project.forks)}</div>
-                <div className="text-[10px] text-text-tertiary mt-1">Forks</div>
+                <div className="text-[10px] text-text-tertiary mt-1">{t('detail.forks')}</div>
               </div>
             </div>
           </section>
 
           {/* Topics */}
           <section className="mb-6">
-            <h3 className="text-[10px] font-semibold text-text-tertiary uppercase tracking-widest mb-3">Topics</h3>
+            <h3 className="text-[10px] font-semibold text-text-tertiary uppercase tracking-widest mb-3">{t('detail.topics')}</h3>
             <div className="flex flex-wrap gap-1.5">
-              {project.topics.map(t => (
-                <span key={t} className="text-[10px] px-2.5 py-1 rounded-lg bg-indigo-500/6 text-indigo-300 border border-indigo-500/10">
-                  {t}
+              {project.topics.map(topic => (
+                <span key={topic} className="text-[10px] px-2.5 py-1 rounded-lg bg-indigo-500/6 text-indigo-300 border border-indigo-500/10">
+                  {topic}
                 </span>
               ))}
             </div>
@@ -138,13 +141,13 @@ export default function ProjectDetail({ project, onClose, isBlackHorse, sound }:
 
           {/* Meta */}
           <section className="mb-6">
-            <h3 className="text-[10px] font-semibold text-text-tertiary uppercase tracking-widest mb-3">项目信息</h3>
+            <h3 className="text-[10px] font-semibold text-text-tertiary uppercase tracking-widest mb-3">{t('detail.projectInfo')}</h3>
             <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-[11px]">
               {[
-                ['编程语言', project.language],
-                ['创建时间', fmtDate(project.createdAt)],
-                ['排序维度', project.rank === 'daily' ? '每日榜' : project.rank === 'weekly' ? '每周榜' : '月度榜'],
-                ['Owner', project.owner],
+                [t('detail.language'), project.language],
+                [t('detail.createdAt'), fmtDate(project.createdAt)],
+                [t('detail.rankDim'), project.rank === 'daily' ? t('detail.rankDaily') : project.rank === 'weekly' ? t('detail.rankWeekly') : t('detail.rankMonthly')],
+                [t('detail.owner'), project.owner],
               ].map(([k, v]) => (
                 <div key={k} className="flex justify-between py-1.5 border-b border-white/[0.03]">
                   <span className="text-text-tertiary">{k}</span>
@@ -161,7 +164,7 @@ export default function ProjectDetail({ project, onClose, isBlackHorse, sound }:
               className="flex-1 h-10 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-medium
                 flex items-center justify-center gap-2 transition-all duration-300">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-              在 GitHub 打开
+              {t('detail.openGitHub')}
             </a>
             <button
               onClick={() => { sound.play('confirm'); navigator.clipboard?.writeText(project.url).catch(() => {}) }}
@@ -171,7 +174,7 @@ export default function ProjectDetail({ project, onClose, isBlackHorse, sound }:
                 <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
                 <path strokeLinecap="round" d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/>
               </svg>
-              复制链接
+              {t('detail.copyLink')}
             </button>
           </div>
         </div>
