@@ -1,0 +1,16 @@
+appId: com.githubradar.app
+productName: GitHubRadar
+directories:
+  output: release
+files:
+  - dist/**/*
+win:
+  target: nsis
+  icon: assets/icon.ico
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+publish:
+  provider: github
+  owner: gancnmd
+  repo: GitHubRadar

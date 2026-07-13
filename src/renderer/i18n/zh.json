@@ -133,5 +133,30 @@
   },
   "drag": {
     "handle": "拖拽排序"
+  },
+  "theme": {
+    "light": "亮色主题",
+    "dark": "暗色主题",
+    "custom": "自定义主题",
+    "brandColor": "品牌色"
+  },
+  "subscribe": {
+    "title": "每日通知订阅",
+    "desc": "每日下午 6 点推送所选分类的 Top 3 热门项目",
+    "enable": "开启通知",
+    "denied": "通知权限已被浏览器拒绝，请在浏览器设置中开启。",
+    "categories": {
+      "today": "今日最热",
+      "blackHorse": "黑马",
+      "thisWeek": "本周飙升",
+      "thisMonth": "月度黑马",
+      "all": "全部"
+    }
+  },
+  "update": {
+    "available": "新版本 {version} 可用，正在下载...",
+    "downloaded": "更新已就绪，重启生效",
+    "restart": "立即重启",
+    "error": "更新失败"
   }
 }

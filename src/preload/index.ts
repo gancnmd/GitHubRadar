@@ -40,4 +40,20 @@ contextBridge.exposeInMainWorld('api', {
 
   saveShareCard: (base64Data: string, filename: string): Promise<{ success: boolean; path?: string; error?: string }> =>
     ipcRenderer.invoke('save-share-card', { base64Data, filename }),
+
+  // Phase 7: Auto update listeners
+  onUpdateAvailable: (cb: (data: any) => void) =>
+    ipcRenderer.on('update-available', (_event, data) => cb(data)),
+
+  onUpdateProgress: (cb: (data: any) => void) =>
+    ipcRenderer.on('update-download-progress', (_event, data) => cb(data)),
+
+  onUpdateDownloaded: (cb: () => void) =>
+    ipcRenderer.on('update-downloaded', () => cb()),
+
+  onUpdateError: (cb: (data: any) => void) =>
+    ipcRenderer.on('update-error', (_event, data) => cb(data)),
+
+  installUpdate: () =>
+    ipcRenderer.invoke('install-update'),
 })

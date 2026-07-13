@@ -133,5 +133,30 @@
   },
   "drag": {
     "handle": "Drag to reorder"
+  },
+  "theme": {
+    "light": "Light Theme",
+    "dark": "Dark Theme",
+    "custom": "Custom Theme",
+    "brandColor": "Brand Color"
+  },
+  "subscribe": {
+    "title": "Daily Notifications",
+    "desc": "Push Top 3 trending projects daily at 6 PM",
+    "enable": "Enable Notifications",
+    "denied": "Notification permission denied. Please enable in browser settings.",
+    "categories": {
+      "today": "Hot Today",
+      "blackHorse": "Dark Horses",
+      "thisWeek": "Weekly Surge",
+      "thisMonth": "Monthly Dark Horse",
+      "all": "All"
+    }
+  },
+  "update": {
+    "available": "New version {version} available, downloading...",
+    "downloaded": "Update ready, restart to apply",
+    "restart": "Restart Now",
+    "error": "Update failed"
   }
 }

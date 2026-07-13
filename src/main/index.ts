@@ -1,10 +1,11 @@
 import { app, BrowserWindow } from 'electron'
 import { join } from 'path'
 import { registerIpcHandlers } from './ipc-handlers'
+import { initAutoUpdater, installUpdateAndQuit } from './auto-updater'
 
 const isDev = !app.isPackaged
 
-// 注册 IPC 处理器（在 app ready 之前，没关系，ipcMain 是全局的）
+// 注册 IPC 处理器
 registerIpcHandlers()
 
 function createWindow() {
@@ -34,6 +35,8 @@ function createWindow() {
     win.webContents.openDevTools({ mode: 'detach' })
   } else {
     win.loadFile(join(__dirname, '../renderer/index.html'))
+    // 生产环境初始化自动更新
+    initAutoUpdater(win)
   }
 }
 

@@ -34,7 +34,7 @@
 
 * { -webkit-font-smoothing: antialiased; }
 html { scroll-behavior: smooth; }
-body { background: #06060c; color: var(--color-text-primary); overflow-x: hidden; }
+body { background: var(--color-bg-deep); color: var(--color-text-primary); overflow-x: hidden; }
 
 ::-webkit-scrollbar { width: 4px; height: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }

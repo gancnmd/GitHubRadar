@@ -11,12 +11,17 @@ import LanguageDonut from './components/LanguageDonut'
 import OfflineBanner from './components/OfflineBanner'
 import CompareModal from './components/CompareModal'
 import ExportMenu from './components/ExportMenu'
+import ThemeSwitcher from './components/ThemeSwitcher'
+import SubscribePanel from './components/SubscribePanel'
+import UpdateBanner from './components/UpdateBanner'
 import { useSound } from './hooks/useSound'
 import { useFavorites } from './hooks/useFavorites'
 import { useAutoRefresh } from './hooks/useAutoRefresh'
 import { useOfflineCache } from './hooks/useOfflineCache'
 import { useFavoritesOrder } from './hooks/useFavoritesOrder'
 import { useTranslation, type Lang } from './i18n'
+import { useTheme, type BrandColor } from './hooks/useTheme'
+import { useNotification } from './hooks/useNotification'
 import {
   loadProjects, clearCache, loadFromOfflineCache, getCacheAge,
   extractCategories, extractBlackHorses,
@@ -33,14 +38,22 @@ const SORT_OPTIONS: { key: SortKey; icon: string; i18nKey: string }[] = [
   { key: 'growthRate',     icon: '📊', i18nKey: 'sort.growthRate' },
 ]
 
-function getParticleColor(navMode: NavMode, activeTopic: string | null): string {
-  if (activeTopic) return 'rgba(34,211,238,0.3)'
+function getParticleColor(navMode: NavMode, activeTopic: string | null, brand: BrandColor, brandColors: Record<BrandColor, { 400: string; 500: string; 600: string }>): string {
+  const bc = brandColors[brand]
+  if (activeTopic) return `rgba(${hexToRgb(bc['500'])},0.3)`
   switch (navMode) {
-    case 'all':       return 'rgba(99,102,241,0.3)'
+    case 'all':       return `rgba(${hexToRgb(bc['500'])},0.3)`
     case 'today':     return 'rgba(52,211,153,0.3)'
     case 'blackHorses': return 'rgba(245,158,11,0.3)'
     case 'favorites': return 'rgba(251,191,36,0.3)'
   }
+}
+
+function hexToRgb(hex: string): string {
+  const r = parseInt(hex.slice(1, 3), 16)
+  const g = parseInt(hex.slice(3, 5), 16)
+  const b = parseInt(hex.slice(5, 7), 16)
+  return `${r},${g},${b}`
 }
 
 function getFreshness(generatedAt: string, t: (k: string, vars?: Record<string, string | number>) => string): string {
@@ -75,6 +88,9 @@ function App() {
   const sound = useSound()
   const [soundOn, setSoundOn] = useState(true)
   const { favorites, toggleFavorite, isFavorite, favoriteCount } = useFavorites()
+  const theme = useTheme()
+  const notify = useNotification()
+  const [subscribeOpen, setSubscribeOpen] = useState(false)
 
   const [data, setData] = useState<TrendingData | null>(null)
   const [loading, setLoading] = useState(true)
@@ -229,7 +245,7 @@ function App() {
     return getFreshness(data.generatedAt, t)
   }, [data?.generatedAt, t])
 
-  const particleColor = useMemo(() => getParticleColor(navMode, activeTopic), [navMode, activeTopic])
+  const particleColor = useMemo(() => getParticleColor(navMode, activeTopic, theme.brand, theme.brandColors), [navMode, activeTopic, theme.brand, theme.brandColors])
 
   const handleNav = useCallback((mode: NavMode) => {
     setNavMode(mode); setActiveTopic(null); setSortBy('starsToday'); setCompareIds(new Set()); sound.play('click')
@@ -358,6 +374,15 @@ function App() {
               {lang === 'zh' ? 'EN' : '中'}
             </button>
 
+            {/* Phase 7: Theme switcher */}
+            <ThemeSwitcher
+              mode={theme.mode}
+              brand={theme.brand}
+              brandColors={theme.brandColors}
+              setMode={theme.setMode}
+              setBrand={theme.setBrand}
+            />
+
             {/* Phase 6: Refresh + timestamp + auto-poll */}
             <div className="flex items-center gap-1 shrink-0">
               <button onClick={() => { sound.play('whoosh'); refresh() }}
@@ -425,6 +450,18 @@ function App() {
                 {!soundOn && <path strokeLinecap="round" d="M23 9l-6 6M17 9l6 6"/>}
               </svg>
             </button>
+
+            {/* Phase 7: Subscribe notification */}
+            <SubscribePanel
+              open={subscribeOpen}
+              onClose={() => setSubscribeOpen(prev => !prev)}
+              enabled={notify.enabled}
+              categories={notify.categories}
+              permission={notify.permission}
+              toggleEnabled={notify.toggleEnabled}
+              toggleCategory={notify.toggleCategory}
+              requestPermission={notify.requestPermission}
+            />
           </div>
 
           {/* === 导航分类 === */}
@@ -664,6 +701,9 @@ function App() {
           <ShortcutOverlay open={showShortcuts} onClose={() => setShowShortcuts(false)} />
         )}
       </AnimatePresence>
+
+      {/* Phase 7: Auto-update banner */}
+      <UpdateBanner />
     </div>
   )
 }

@@ -3,6 +3,7 @@ import { join } from 'path'
 import { existsSync, mkdirSync, readdirSync, copyFileSync, statSync, unlinkSync, writeFileSync } from 'fs'
 import { MOCK_PROJECTS } from './services/mock-data'
 import type { Project, FilterOptions, PaginatedResult } from './services/types'
+import { installUpdateAndQuit } from './auto-updater'
 
 const DATA_DIR = join(app.getAppPath(), 'src', 'data')
 const ARCHIVE_DIR = join(DATA_DIR, 'archive')
@@ -155,5 +156,10 @@ export function registerIpcHandlers() {
     } catch (err: any) {
       return { success: false, error: err.message }
     }
+  })
+
+  // 安装更新并退出
+  ipcMain.handle('install-update', () => {
+    installUpdateAndQuit()
   })
 }
