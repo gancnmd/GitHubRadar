@@ -19,7 +19,7 @@ import { useFavorites } from './hooks/useFavorites'
 import { useAutoRefresh } from './hooks/useAutoRefresh'
 import { useOfflineCache } from './hooks/useOfflineCache'
 import { useFavoritesOrder } from './hooks/useFavoritesOrder'
-import { useTranslation, type Lang } from './i18n'
+import { useTranslation } from './i18n'
 import { useTheme, type BrandColor } from './hooks/useTheme'
 import { useNotification } from './hooks/useNotification'
 import {

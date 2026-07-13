@@ -1,5 +1,5 @@
 import { autoUpdater } from 'electron-updater'
-import { BrowserWindow, dialog } from 'electron'
+import { BrowserWindow } from 'electron'
 
 let mainWindow: BrowserWindow | null = null
 let updateDownloaded = false

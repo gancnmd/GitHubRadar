@@ -1,0 +1,11 @@
+{
+  "appId": "com.githubradar.app",
+  "appName": "GitHubRadar",
+  "webDir": "dist/renderer",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

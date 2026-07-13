@@ -14,38 +14,6 @@ export default function UpdateBanner() {
   useEffect(() => {
     if (!window.api) return
 
-    const handlers: Array<{ channel: string; handler: (...args: any[]) => void }> = [
-      {
-        channel: 'update-available',
-        handler: (data: any) => {
-          setUpdateState('available')
-          setInfo({ version: data?.version })
-        },
-      },
-      {
-        channel: 'update-download-progress',
-        handler: (data: any) => {
-          setUpdateState('downloading')
-          setInfo(prev => ({ ...prev, percent: data?.percent }))
-        },
-      },
-      {
-        channel: 'update-downloaded',
-        handler: () => {
-          setUpdateState('downloaded')
-        },
-      },
-      {
-        channel: 'update-error',
-        handler: (data: any) => {
-          setUpdateState('error')
-          setInfo(prev => ({ ...prev, message: data?.message }))
-        },
-      },
-    ]
-
-    // We need to use ipcRenderer directly since these aren't exposed via contextBridge
-    // Instead, we'll expose them through the API
     if ((window.api as any).onUpdateAvailable) {
       (window.api as any).onUpdateAvailable((data: any) => {
         setUpdateState('available')

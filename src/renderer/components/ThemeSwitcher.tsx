@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion'
-import { type ThemeMode, type BrandColor, type ThemeState } from '../hooks/useTheme'
+import { type ThemeMode, type BrandColor } from '../hooks/useTheme'
 
 interface Props {
   mode: ThemeMode

@@ -1,16 +1,49 @@
 appId: com.githubradar.app
 productName: GitHubRadar
+copyright: Copyright © 2024-2026
+
 directories:
-  output: release
+  output: dist
+  buildResources: build
+
 files:
   - dist/**/*
+  - package.json
+  - "!node_modules/**/*"
+  - "!src/**/*"
+  - "!android/**/*"
+
 win:
-  target: nsis
-  icon: assets/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon.ico
+  artifactName: "${productName}-${version}-Setup.${ext}"
+
 nsis:
   oneClick: false
+  perMachine: false
   allowToChangeInstallationDirectory: true
+  deleteAppDataOnUninstall: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: GitHubRadar
+
 publish:
   provider: github
   owner: gancnmd
   repo: GitHubRadar
+  releaseType: release
+
+linux:
+  target:
+    - target: AppImage
+    - target: deb
+  category: Development
+
+mac:
+  target:
+    - target: dmg
+    - target: zip
+  category: public.app-category.developer-tools

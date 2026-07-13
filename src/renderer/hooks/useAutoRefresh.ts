@@ -5,8 +5,10 @@ const TIMESTAMP_KEY = 'githubradar_last_refresh'
 
 export function useAutoRefresh(onRefresh: () => Promise<void>) {
   const [lastRefresh, setLastRefresh] = useState<number | null>(() => {
-    const stored = localStorage.getItem(TIMESTAMP_KEY)
-    return stored ? parseInt(stored, 10) : null
+    try {
+      const stored = localStorage.getItem(TIMESTAMP_KEY)
+      return stored ? parseInt(stored, 10) : null
+    } catch { return null }
   })
   const [autoPoll, setAutoPoll] = useState(true)
   const [refreshing, setRefreshing] = useState(false)

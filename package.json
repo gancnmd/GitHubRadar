@@ -1,6 +1,6 @@
 {
   "name": "githubradar",
-  "version": "1.0.0",
+  "version": "0.9.0",
   "description": "GitHub 前沿科技雷达 - 实时追踪最新开源项目与技术趋势",
   "main": "dist/main/main/index.js",
   "author": "GitHubRadar",
@@ -15,27 +15,14 @@
     "build": "npm run build:main && npm run build:renderer",
     "pack": "npm run build && electron-builder --dir",
     "dist": "npm run build && electron-builder",
+    "build:win": "npm run build && electron-builder --win",
+    "build:android": "npm run build && npx cap sync android",
     "lint": "npx tsc --noEmit"
   },
-  "build": {
-    "appId": "com.githubradar.app",
-    "productName": "GitHubRadar",
-    "directories": {
-      "output": "release"
-    },
-    "files": [
-      "dist/**/*"
-    ],
-    "win": {
-      "target": "nsis",
-      "icon": "assets/icon.ico"
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true
-    }
-  },
   "dependencies": {
+    "@capacitor/android": "^8.4.1",
+    "@capacitor/cli": "^8.4.1",
+    "@capacitor/core": "^8.4.1",
     "@types/react-window": "^1.8.8",
     "electron-updater": "^6.8.9",
     "framer-motion": "^12.42.2",
