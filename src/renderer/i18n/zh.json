@@ -100,5 +100,38 @@
     "minutesAgo": "更新于 {n} 分钟前",
     "hoursAgo": "更新于 {n} 小时前",
     "justNow": "刚刚更新"
+  },
+  "refresh": {
+    "lastUpdate": "上次更新",
+    "autoPoll": "自动刷新（30分钟）",
+    "pollOn": "自动刷新：开",
+    "pollOff": "自动刷新：关",
+    "refreshing": "刷新中..."
+  },
+  "offline": {
+    "mode": "离线模式",
+    "cached": "数据来自 {time} 缓存"
+  },
+  "compare": {
+    "select": "对比选中",
+    "deselectAll": "取消全选",
+    "title": "项目对比",
+    "selectPrompt": "勾选 2-4 个项目进行对比",
+    "legendMax": "最大值",
+    "legendMin": "最小值"
+  },
+  "share": {
+    "generate": "生成分享卡片",
+    "generating": "生成中...",
+    "saved": "已保存到下载文件夹",
+    "footer": "来自 开源指南针"
+  },
+  "export": {
+    "button": "导出",
+    "markdown": "导出 Markdown",
+    "json": "导出 JSON"
+  },
+  "drag": {
+    "handle": "拖拽排序"
   }
 }

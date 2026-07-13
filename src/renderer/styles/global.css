@@ -153,3 +153,14 @@ body { background: #06060c; color: var(--color-text-primary); overflow-x: hidden
 .virtual-list-scroll::-webkit-scrollbar-track { background: transparent; }
 .virtual-list-scroll::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.15); border-radius: 2px; }
 .virtual-list-scroll::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.25); }
+
+/* === Phase 6: Progress bar animation === */
+@keyframes refresh-bar {
+  0% { width: 0%; }
+  30% { width: 60%; }
+  70% { width: 85%; }
+  100% { width: 100%; }
+}
+.animate-refresh-bar {
+  animation: refresh-bar 1.8s ease-in-out forwards;
+}

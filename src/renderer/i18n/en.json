@@ -100,5 +100,38 @@
     "minutesAgo": "Updated {n} min ago",
     "hoursAgo": "Updated {n} hours ago",
     "justNow": "Just now"
+  },
+  "refresh": {
+    "lastUpdate": "Last update",
+    "autoPoll": "Auto refresh (30min)",
+    "pollOn": "Auto refresh: ON",
+    "pollOff": "Auto refresh: OFF",
+    "refreshing": "Refreshing..."
+  },
+  "offline": {
+    "mode": "Offline Mode",
+    "cached": "Data from cache {time} ago"
+  },
+  "compare": {
+    "select": "Compare Selected",
+    "deselectAll": "Deselect All",
+    "title": "Project Comparison",
+    "selectPrompt": "Select 2-4 projects to compare",
+    "legendMax": "Max",
+    "legendMin": "Min"
+  },
+  "share": {
+    "generate": "Generate Share Card",
+    "generating": "Generating...",
+    "saved": "Saved to Downloads folder",
+    "footer": "Powered by OpenCompass"
+  },
+  "export": {
+    "button": "Export",
+    "markdown": "Export Markdown",
+    "json": "Export JSON"
+  },
+  "drag": {
+    "handle": "Drag to reorder"
   }
 }

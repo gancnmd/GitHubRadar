@@ -8,11 +8,18 @@ import SkeletonCard from './components/SkeletonCard'
 import ShortcutOverlay from './components/ShortcutOverlay'
 import GlobalSearchResults from './components/GlobalSearchResults'
 import LanguageDonut from './components/LanguageDonut'
+import OfflineBanner from './components/OfflineBanner'
+import CompareModal from './components/CompareModal'
+import ExportMenu from './components/ExportMenu'
 import { useSound } from './hooks/useSound'
 import { useFavorites } from './hooks/useFavorites'
+import { useAutoRefresh } from './hooks/useAutoRefresh'
+import { useOfflineCache } from './hooks/useOfflineCache'
+import { useFavoritesOrder } from './hooks/useFavoritesOrder'
 import { useTranslation, type Lang } from './i18n'
 import {
-  loadProjects, clearCache, extractCategories, extractBlackHorses,
+  loadProjects, clearCache, loadFromOfflineCache, getCacheAge,
+  extractCategories, extractBlackHorses,
   sortProjects, searchProjects, filterByTopic,
 } from './data/data-loader'
 import { searchGitHub } from './services/github-api'
@@ -27,12 +34,12 @@ const SORT_OPTIONS: { key: SortKey; icon: string; i18nKey: string }[] = [
 ]
 
 function getParticleColor(navMode: NavMode, activeTopic: string | null): string {
-  if (activeTopic) return 'rgba(34,211,238,0.3)'   // 本周飙升 → 青色
+  if (activeTopic) return 'rgba(34,211,238,0.3)'
   switch (navMode) {
-    case 'all':       return 'rgba(99,102,241,0.3)'  // 品牌色
-    case 'today':     return 'rgba(52,211,153,0.3)'  // 绿色
-    case 'blackHorses': return 'rgba(245,158,11,0.3)' // 橙色
-    case 'favorites': return 'rgba(251,191,36,0.3)'  // 金色
+    case 'all':       return 'rgba(99,102,241,0.3)'
+    case 'today':     return 'rgba(52,211,153,0.3)'
+    case 'blackHorses': return 'rgba(245,158,11,0.3)'
+    case 'favorites': return 'rgba(251,191,36,0.3)'
   }
 }
 
@@ -50,18 +57,13 @@ function getFreshness(generatedAt: string, t: (k: string, vars?: Record<string, 
   }
 }
 
-// Waterfall stagger config
 const waterfallVariants = {
   exit: (i: number) => ({
-    opacity: 0,
-    scale: 0.92,
-    y: 20,
+    opacity: 0, scale: 0.92, y: 20,
     transition: { delay: i * 0.03, duration: 0.25, ease: 'easeIn' as const },
   }),
   enter: (i: number) => ({
-    opacity: 1,
-    scale: 1,
-    y: 0,
+    opacity: 1, scale: 1, y: 0,
     transition: { delay: i * 0.04, duration: 0.4, ease: 'easeOut' as const },
   }),
 }
@@ -76,7 +78,6 @@ function App() {
 
   const [data, setData] = useState<TrendingData | null>(null)
   const [loading, setLoading] = useState(true)
-  const [refreshing, setRefreshing] = useState(false)
 
   const [navMode, setNavMode] = useState<NavMode>('all')
   const [activeTopic, setActiveTopic] = useState<string | null>(null)
@@ -85,60 +86,73 @@ function App() {
   const [debouncedQuery, setDebouncedQuery] = useState('')
   const [selectedProject, setSelectedProject] = useState<GitHubProject | null>(null)
 
-  // Phase 4 states
   const [searchMode, setSearchMode] = useState<SearchMode>('local')
   const [globalResults, setGlobalResults] = useState<GlobalSearchResult[]>([])
   const [globalLoading, setGlobalLoading] = useState(false)
   const [globalError, setGlobalError] = useState<string | null>(null)
   const [showShortcuts, setShowShortcuts] = useState(false)
 
-  // Track previous filter for waterfall animation key
+  // Phase 6: Compare
+  const [compareIds, setCompareIds] = useState<Set<string>>(new Set())
+  const [showCompare, setShowCompare] = useState(false)
+
+  // Phase 6: Offline cache
+  const { isOffline, cacheAge, saveToCache, formatCacheAge } = useOfflineCache()
+
   const filterKey = `${navMode}-${activeTopic ?? 'none'}-${sortBy}-${debouncedQuery}`
 
-  // 300ms debounce for local search
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(() => {
     debounceRef.current = setTimeout(() => setDebouncedQuery(searchQuery), 300)
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current) }
   }, [searchQuery])
 
-  // Global search with debounce
   const globalDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(() => {
     if (searchMode !== 'global' || !searchQuery.trim()) {
-      setGlobalResults([])
-      setGlobalError(null)
-      setGlobalLoading(false)
+      setGlobalResults([]); setGlobalError(null); setGlobalLoading(false)
       return
     }
     globalDebounceRef.current = setTimeout(async () => {
-      setGlobalLoading(true)
-      setGlobalError(null)
+      setGlobalLoading(true); setGlobalError(null)
       try {
         const results = await searchGitHub(searchQuery.trim())
         setGlobalResults(results)
       } catch (err: any) {
-        if (err.message === 'RATE_LIMITED') {
-          setGlobalError(t('searchMode.rateLimited'))
-        } else {
-          setGlobalError(t('searchMode.error'))
-        }
+        if (err.message === 'RATE_LIMITED') setGlobalError(t('searchMode.rateLimited'))
+        else setGlobalError(t('searchMode.error'))
         setGlobalResults([])
-      } finally {
-        setGlobalLoading(false)
-      }
+      } finally { setGlobalLoading(false) }
     }, 300)
     return () => { if (globalDebounceRef.current) clearTimeout(globalDebounceRef.current) }
   }, [searchQuery, searchMode])
 
   const fetchData = useCallback(async (isRefresh = false) => {
     try {
-      if (isRefresh) { clearCache(); setRefreshing(true) }
+      clearCache()
       const result = await loadProjects()
       setData(result)
-    } catch (err) { console.error('Failed to load data:', err) }
-    finally { setLoading(false); setRefreshing(false) }
-  }, [])
+      saveToCache(result)
+
+      // Phase 6: Archive data via IPC
+      if (isRefresh && window.api?.archiveData) {
+        window.api.archiveData().catch(() => {})
+      }
+    } catch (err) {
+      console.error('Failed to load data:', err)
+      // Phase 6: Offline fallback
+      if (!navigator.onLine) {
+        const cached = loadFromOfflineCache()
+        if (cached) setData(cached)
+      }
+    }
+    finally { setLoading(false) }
+  }, [saveToCache])
+
+  // Phase 6: Auto refresh
+  const { lastRefresh, refreshing, autoPoll, refresh, toggleAutoPoll, formatTimestamp } = useAutoRefresh(
+    useCallback(async () => { await fetchData(true) }, [fetchData])
+  )
 
   useEffect(() => {
     const visited = localStorage.getItem('opencompass_visited')
@@ -162,17 +176,23 @@ function App() {
 
   const blackHorseIds = useMemo(() => new Set(blackHorses.map(p => p.id)), [blackHorses])
 
-  const favProjects = useMemo<GitHubProject[]>(() => {
+  const favProjectIds = useMemo(() => [...favorites], [favorites])
+
+  // Phase 6: Favorites order
+  const { order: favoritesOrder, moveItem } = useFavoritesOrder(favProjectIds)
+
+  const favProjectsOrdered = useMemo<GitHubProject[]>(() => {
     if (!data?.projects) return []
-    return data.projects.filter(p => favorites.has(p.id))
-  }, [data, favorites])
+    const map = new Map(data.projects.map(p => [p.id, p]))
+    return favoritesOrder.map(id => map.get(id)).filter(Boolean) as GitHubProject[]
+  }, [data, favoritesOrder])
 
   const filteredProjects = useMemo(() => {
     if (!data?.projects) return []
 
     let base: GitHubProject[]
     if (navMode === 'favorites') {
-      base = favProjects
+      base = favProjectsOrdered
     } else if (navMode === 'blackHorses') {
       base = blackHorses
     } else if (navMode === 'today') {
@@ -192,16 +212,16 @@ function App() {
     if (navMode === 'favorites' && !debouncedQuery) return base
 
     return sortProjects(base, sortBy)
-  }, [data, navMode, activeTopic, blackHorses, debouncedQuery, sortBy, favProjects])
+  }, [data, navMode, activeTopic, blackHorses, debouncedQuery, sortBy, favProjectsOrdered])
+
+  const compareProjects = useMemo(() =>
+    filteredProjects.filter(p => compareIds.has(p.id)).slice(0, 4),
+  [filteredProjects, compareIds])
 
   const stats = useMemo(() => {
     if (!data?.projects) return { total: 0, languages: 0, blackHorseCount: 0 }
     const langs = new Set(data.projects.map(p => p.language))
-    return {
-      total: data.totalProjects,
-      languages: langs.size,
-      blackHorseCount: blackHorses.length,
-    }
+    return { total: data.totalProjects, languages: langs.size, blackHorseCount: blackHorses.length }
   }, [data, blackHorses])
 
   const freshness = useMemo(() => {
@@ -209,39 +229,56 @@ function App() {
     return getFreshness(data.generatedAt, t)
   }, [data?.generatedAt, t])
 
-  const particleColor = useMemo(() =>
-    getParticleColor(navMode, activeTopic),
-  [navMode, activeTopic])
+  const particleColor = useMemo(() => getParticleColor(navMode, activeTopic), [navMode, activeTopic])
 
   const handleNav = useCallback((mode: NavMode) => {
-    setNavMode(mode); setActiveTopic(null); setSortBy('starsToday'); sound.play('click')
+    setNavMode(mode); setActiveTopic(null); setSortBy('starsToday'); setCompareIds(new Set()); sound.play('click')
   }, [sound])
   const handleTopic = useCallback((topic: string) => {
-    setNavMode('all'); setActiveTopic(topic); setSortBy('starsToday'); sound.play('click')
+    setNavMode('all'); setActiveTopic(topic); setSortBy('starsToday'); setCompareIds(new Set()); sound.play('click')
   }, [sound])
 
   const toggleLang = useCallback(() => {
-    setLang(lang === 'zh' ? 'en' : 'zh')
-    sound.play('switch')
+    setLang(lang === 'zh' ? 'en' : 'zh'); sound.play('switch')
   }, [lang, setLang, sound])
 
-  // Keyboard shortcuts
+  // Phase 6: Compare toggle
+  const toggleCompare = useCallback((id: string) => {
+    setCompareIds(prev => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else if (next.size < 4) next.add(id)
+      return next
+    })
+  }, [])
+
+  // Phase 6: DnD handlers
+  const dragItemRef = useRef<number | null>(null)
+  const handleDragStart = useCallback((index: number) => {
+    dragItemRef.current = index
+  }, [])
+  const handleDragOver = useCallback((e: React.DragEvent, index: number) => {
+    e.preventDefault()
+    if (dragItemRef.current === null || dragItemRef.current === index) return
+    moveItem(dragItemRef.current, index)
+    dragItemRef.current = index
+  }, [moveItem])
+  const handleDragEnd = useCallback(() => {
+    dragItemRef.current = null
+  }, [])
+
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (showSplash) return
-      if (showShortcuts) {
-        if (e.key === 'Escape') setShowShortcuts(false)
-        return
-      }
+      if (showShortcuts) { if (e.key === 'Escape') setShowShortcuts(false); return }
       if (selectedProject) { if (e.key === 'Escape') setSelectedProject(null); return }
-      if (e.key === 'r' || e.key === 'R') { fetchData(true); sound.play('whoosh') }
+      if (e.key === 'r' || e.key === 'R') { refresh(); sound.play('whoosh') }
       if (e.key === '?' && !(e.target instanceof HTMLInputElement)) {
         e.preventDefault(); setShowShortcuts(true)
       }
       if (e.key === 'g' || e.key === 'G') {
         if (!(e.target instanceof HTMLInputElement)) {
-          setSearchMode(m => m === 'local' ? 'global' : 'local')
-          sound.play('switch')
+          setSearchMode(m => m === 'local' ? 'global' : 'local'); sound.play('switch')
         }
       }
       if (e.key === '/' && !(e.target instanceof HTMLInputElement)) {
@@ -254,7 +291,7 @@ function App() {
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-  }, [showSplash, selectedProject, fetchData, sound, showShortcuts])
+  }, [showSplash, selectedProject, refresh, sound, showShortcuts])
 
   const toggleSound = useCallback(() => { sound.toggle(); setSoundOn(s => !s) }, [sound])
 
@@ -269,10 +306,21 @@ function App() {
       <ParticleBackground color={particleColor} />
 
       <div className="relative z-10">
+        {/* Phase 6: Refresh progress bar */}
+        {refreshing && (
+          <div className="fixed top-0 left-0 right-0 z-50 h-0.5 bg-white/[0.04]">
+            <div className="h-full bg-gradient-to-r from-indigo-500 to-violet-500 animate-refresh-bar" />
+          </div>
+        )}
+
+        {/* Phase 6: Offline banner */}
+        <AnimatePresence>
+          {isOffline && <OfflineBanner cacheAge={cacheAge} formatCacheAge={formatCacheAge} />}
+        </AnimatePresence>
+
         {/* === Header === */}
         <header className="sticky top-0 z-40 backdrop-blur-xl bg-bg-deep/85 border-b border-white/[0.04]">
           <div className="max-w-[1100px] mx-auto px-6 h-14 flex items-center gap-4">
-            {/* Logo */}
             <div className="flex items-center gap-2.5 shrink-0">
               <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-500 flex items-center justify-center">
                 <div className="w-3 h-3 border-2 border-white/80 rounded-full relative">
@@ -285,12 +333,9 @@ function App() {
               </div>
             </div>
 
-            {/* 统计摘要 + 新鲜度 + 语言环形图 */}
             <div className="flex items-center gap-3 text-[10px] text-text-tertiary shrink-0 px-2">
               <span className="text-text-disabled">|</span>
-              <span>
-                {t('stats.summary', { total: stats.total, blackHorses: stats.blackHorseCount, languages: stats.languages })}
-              </span>
+              <span>{t('stats.summary', { total: stats.total, blackHorses: stats.blackHorseCount, languages: stats.languages })}</span>
               {freshness && (
                 <>
                   <span className="text-text-disabled">|</span>
@@ -302,34 +347,53 @@ function App() {
                   </span>
                 </>
               )}
-              {/* 语言分布环形图 */}
               {data?.projects && (
-                <div className="hidden lg:block shrink-0">
-                  <LanguageDonut projects={data.projects} />
-                </div>
+                <div className="hidden lg:block shrink-0"><LanguageDonut projects={data.projects} /></div>
               )}
             </div>
 
-            {/* 语言切换 */}
             <button onClick={toggleLang}
               className="shrink-0 h-6.5 px-2.5 rounded-md border text-[10px] font-semibold transition-all duration-300
-                bg-indigo-500/10 text-indigo-400 border-indigo-500/25 hover:bg-indigo-500/15"
-              title="Switch Language">
+                bg-indigo-500/10 text-indigo-400 border-indigo-500/25 hover:bg-indigo-500/15">
               {lang === 'zh' ? 'EN' : '中'}
             </button>
 
-            {/* 刷新 */}
-            <button onClick={() => { sound.play('whoosh'); fetchData(true) }}
-              disabled={refreshing}
-              className={`w-7 h-7 rounded-md border border-white/[0.06] flex items-center justify-center
-                hover:border-white/[0.15] transition-all duration-300 shrink-0 ${refreshing ? 'animate-spin-slow' : ''}`}
-              title={t('nav.refresh') + ' (R)'}>
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-text-secondary">
-                <path strokeLinecap="round" d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
-              </svg>
-            </button>
+            {/* Phase 6: Refresh + timestamp + auto-poll */}
+            <div className="flex items-center gap-1 shrink-0">
+              <button onClick={() => { sound.play('whoosh'); refresh() }}
+                disabled={refreshing}
+                className={`w-7 h-7 rounded-md border border-white/[0.06] flex items-center justify-center
+                  hover:border-white/[0.15] transition-all duration-300 ${refreshing ? 'animate-spin-slow' : ''}`}
+                title={t('nav.refresh') + ' (R)'}>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-text-secondary">
+                  <path strokeLinecap="round" d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+                </svg>
+              </button>
+              <button onClick={toggleAutoPoll}
+                className={`w-7 h-7 rounded-md border flex items-center justify-center transition-all duration-300
+                  ${autoPoll ? 'border-emerald-500/25 bg-emerald-500/10' : 'border-white/[0.06] hover:border-white/[0.15]'}`}
+                title={autoPoll ? t('refresh.pollOn') : t('refresh.pollOff')}>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke={autoPoll ? '#34d399' : '#5c5c78'} strokeWidth="2">
+                  <circle cx="12" cy="12" r="10"/><path strokeLinecap="round" d="M12 6v6l4 2"/>
+                </svg>
+              </button>
+              {lastRefresh && (
+                <span className="text-[9px] text-text-tertiary/60 whitespace-nowrap ml-1">
+                  {formatTimestamp(lastRefresh)}
+                </span>
+              )}
+            </div>
 
-            {/* 搜索 + 模式切换 */}
+            {/* Phase 6: Export button */}
+            <ExportMenu
+              projects={filteredProjects}
+              data={data}
+              searchQuery={debouncedQuery}
+              navMode={navMode}
+              activeTopic={activeTopic}
+              sortBy={sortBy}
+            />
+
             <div className="flex-1 max-w-sm relative ml-auto">
               <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-3 h-3 text-text-tertiary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeWidth="2" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/>
@@ -341,20 +405,17 @@ function App() {
                   bg-white/[0.03] border border-white/[0.05]
                   focus:border-indigo-500/30 focus:bg-white/[0.05] outline-none transition-all duration-300"/>
               <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                <button
-                  onClick={() => setSearchMode(m => m === 'local' ? 'global' : 'local')}
+                <button onClick={() => setSearchMode(m => m === 'local' ? 'global' : 'local')}
                   className={`h-5.5 px-2 rounded text-[9px] font-semibold transition-all duration-300 border
                     ${searchMode === 'global'
                       ? 'bg-cyan-500/10 text-cyan-400 border-cyan-500/25'
-                      : 'bg-white/[0.04] text-text-tertiary border-white/[0.05] hover:text-text-secondary'}`}
-                  title="G">
+                      : 'bg-white/[0.04] text-text-tertiary border-white/[0.05] hover:text-text-secondary'}`}>
                   {searchMode === 'global' ? t('searchMode.global') : t('searchMode.local')}
                 </button>
                 <kbd className="text-[9px] text-text-tertiary bg-white/[0.04] px-1 py-0.5 rounded border border-white/[0.05]">/</kbd>
               </div>
             </div>
 
-            {/* 音效 */}
             <button onClick={toggleSound}
               className="w-7 h-7 rounded-lg border border-white/[0.06] flex items-center justify-center hover:border-white/[0.15] transition-all duration-300 shrink-0"
               title={soundOn ? t('sound.on') : t('sound.off')}>
@@ -413,7 +474,7 @@ function App() {
             })}
           </nav>
 
-          {/* === 排序切换栏 === */}
+          {/* === 排序切换栏 + Compare controls === */}
           <div className="max-w-[1100px] mx-auto px-6 h-8 flex items-center gap-1 border-t border-white/[0.03] overflow-x-auto scrollbar-none">
             <span className="text-[9px] text-text-tertiary mr-1 shrink-0">{t('nav.sortBy')}</span>
             {SORT_OPTIONS.map((opt, i) => {
@@ -428,6 +489,32 @@ function App() {
                 </button>
               )
             })}
+
+            {/* Phase 6: Compare controls (only in favorites) */}
+            {navMode === 'favorites' && filteredProjects.length >= 2 && (
+              <>
+                <span className="text-text-disabled mx-2 opacity-20">|</span>
+                <span className="text-[9px] text-text-tertiary shrink-0">{t('compare.selectPrompt')}</span>
+                <button
+                  onClick={() => {
+                    if (compareIds.size >= 2 && compareIds.size <= 4) setShowCompare(true)
+                  }}
+                  disabled={compareIds.size < 2 || compareIds.size > 4}
+                  className={`shrink-0 h-6 px-2.5 rounded text-[10px] font-medium transition-all duration-300
+                    ${compareIds.size >= 2
+                      ? 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/25 cursor-pointer'
+                      : 'bg-white/[0.02] text-text-tertiary/40 border border-white/[0.03] cursor-not-allowed'}`}>
+                  {t('compare.select')} ({compareIds.size})
+                </button>
+                {compareIds.size > 0 && (
+                  <button
+                    onClick={() => setCompareIds(new Set())}
+                    className="shrink-0 h-6 px-2 rounded text-[10px] text-text-tertiary hover:text-text-secondary transition-colors">
+                    {t('compare.deselectAll')}
+                  </button>
+                )}
+              </>
+            )}
           </div>
         </header>
 
@@ -435,29 +522,19 @@ function App() {
         <main className="max-w-[1100px] mx-auto px-6 py-6">
           {loading ? (
             <div className="space-y-3">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <SkeletonCard key={i} />
-              ))}
+              {Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)}
             </div>
           ) : (
             <>
-              {/* 全局搜索结果（置顶） */}
               {(searchMode === 'global' && searchQuery.trim()) && (
                 <div className="mb-6">
-                  <GlobalSearchResults
-                    results={globalResults}
-                    loading={globalLoading}
-                    query={debouncedQuery}
-                  />
+                  <GlobalSearchResults results={globalResults} loading={globalLoading} query={debouncedQuery} />
                   {globalError && (
-                    <div className="mt-3 p-3 rounded-lg bg-rose-500/5 border border-rose-500/15 text-[11px] text-rose-400">
-                      {globalError}
-                    </div>
+                    <div className="mt-3 p-3 rounded-lg bg-rose-500/5 border border-rose-500/15 text-[11px] text-rose-400">{globalError}</div>
                   )}
                 </div>
               )}
 
-              {/* 本地搜索结果 - 瀑布流动画 */}
               {showLocalInHeader && filteredProjects.length > 0 ? (
                 <div className="space-y-3">
                   <div className="flex items-center gap-3 pb-2 animate-fade-in-up">
@@ -481,26 +558,57 @@ function App() {
 
                   <AnimatePresence mode="wait">
                     <motion.div key={filterKey} className="space-y-3">
-                      {filteredProjects.map((project, idx) => (
-                        <motion.div
-                          key={project.id}
-                          custom={idx}
-                          variants={waterfallVariants}
-                          initial="enter"
-                          animate="enter"
-                          exit="exit"
-                          layout
-                        >
-                          <ProjectCard
-                            project={project}
-                            index={idx}
-                            isBlackHorse={blackHorseIds.has(project.id)}
-                            isFavorite={isFavorite(project.id)}
-                            onToggleFavorite={() => toggleFavorite(project.id)}
-                            onSelect={p => { setSelectedProject(p); sound.play('click') }}
-                          />
-                        </motion.div>
-                      ))}
+                      {filteredProjects.map((project, idx) => {
+                        const isFavoritesView = navMode === 'favorites'
+                        return (
+                          <motion.div
+                            key={project.id}
+                            custom={idx}
+                            variants={waterfallVariants}
+                            initial="enter"
+                            animate="enter"
+                            exit="exit"
+                            layout
+                            draggable={isFavoritesView}
+                            onDragStart={isFavoritesView ? () => handleDragStart(idx) : undefined}
+                            onDragOver={isFavoritesView ? (e) => handleDragOver(e, idx) : undefined}
+                            onDragEnd={isFavoritesView ? handleDragEnd : undefined}
+                            className={`relative ${isFavoritesView && compareIds.has(project.id) ? 'ring-1 ring-cyan-500/30 rounded-xl' : ''}`}
+                          >
+                            {/* Phase 6: Drag handle + compare checkbox in favorites */}
+                            {isFavoritesView && (
+                              <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-7 z-20 flex flex-col items-center gap-1">
+                                <button
+                                  className="w-5 h-5 flex items-center justify-center rounded text-text-tertiary/30 hover:text-text-tertiary/70 cursor-grab active:cursor-grabbing transition-colors"
+                                  title={t('drag.handle')}>
+                                  <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
+                                    <circle cx="9" cy="5" r="1.5"/><circle cx="15" cy="5" r="1.5"/>
+                                    <circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/>
+                                    <circle cx="9" cy="19" r="1.5"/><circle cx="15" cy="19" r="1.5"/>
+                                  </svg>
+                                </button>
+                                <button
+                                  onClick={(e) => { e.stopPropagation(); toggleCompare(project.id) }}
+                                  className={`w-5 h-5 flex items-center justify-center rounded border text-[9px] font-bold transition-all duration-200
+                                    ${compareIds.has(project.id)
+                                      ? 'bg-cyan-500/20 border-cyan-500/40 text-cyan-400'
+                                      : 'border-white/[0.08] text-text-tertiary/30 hover:border-white/[0.15]'}`}>
+                                  {compareIds.has(project.id) ? '✓' : ''}
+                                </button>
+                              </div>
+                            )}
+
+                            <ProjectCard
+                              project={project}
+                              index={idx}
+                              isBlackHorse={blackHorseIds.has(project.id)}
+                              isFavorite={isFavorite(project.id)}
+                              onToggleFavorite={() => toggleFavorite(project.id)}
+                              onSelect={p => { setSelectedProject(p); sound.play('click') }}
+                            />
+                          </motion.div>
+                        )
+                      })}
                     </motion.div>
                   </AnimatePresence>
                 </div>
@@ -518,7 +626,6 @@ function App() {
             </>
           )}
 
-          {/* === 底部统计 === */}
           <footer className="mt-12 pt-6 border-t border-white/[0.04]">
             <div className="flex items-center justify-center gap-8 text-[11px] text-text-tertiary">
               <span>{t('footer.collected', { total: stats.total })}</span>
@@ -532,7 +639,13 @@ function App() {
         </main>
       </div>
 
-      {/* === 详情面板 === */}
+      {/* Phase 6: Compare Modal */}
+      <AnimatePresence>
+        {showCompare && (
+          <CompareModal projects={compareProjects} open={showCompare} onClose={() => setShowCompare(false)} />
+        )}
+      </AnimatePresence>
+
       <AnimatePresence>
         {selectedProject && (
           <ProjectDetail
@@ -546,7 +659,6 @@ function App() {
         )}
       </AnimatePresence>
 
-      {/* === 快捷键蒙层 === */}
       <AnimatePresence>
         {showShortcuts && (
           <ShortcutOverlay open={showShortcuts} onClose={() => setShowShortcuts(false)} />

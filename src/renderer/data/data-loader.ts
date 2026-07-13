@@ -1,5 +1,8 @@
 import type { GitHubProject, TrendingData, CategoryItem } from '../types'
 
+const CACHE_KEY = 'trending-cache'
+const CACHE_TIME_KEY = 'trending-cache-time'
+
 let cachedData: TrendingData | null = null
 
 export async function loadProjects(): Promise<TrendingData> {
@@ -8,7 +11,28 @@ export async function loadProjects(): Promise<TrendingData> {
   const resp = await fetch('./data/trending-data.json')
   if (!resp.ok) throw new Error(`Failed to load trending data: ${resp.status}`)
   cachedData = await resp.json()
+
+  // Save to offline cache
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify(cachedData))
+    localStorage.setItem(CACHE_TIME_KEY, String(Date.now()))
+  } catch { /* quota exceeded */ }
+
   return cachedData!
+}
+
+export function loadFromOfflineCache(): TrendingData | null {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY)
+    if (!raw) return null
+    return JSON.parse(raw) as TrendingData
+  } catch { return null }
+}
+
+export function getCacheAge(): number | null {
+  const stored = localStorage.getItem(CACHE_TIME_KEY)
+  if (!stored) return null
+  return Math.floor((Date.now() - parseInt(stored, 10)) / 60000)
 }
 
 export function clearCache(): void {

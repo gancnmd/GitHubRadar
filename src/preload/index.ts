@@ -34,4 +34,10 @@ contextBridge.exposeInMainWorld('api', {
 
   getAppVersion: (): Promise<string> =>
     ipcRenderer.invoke('get-app-version'),
+
+  archiveData: (): Promise<boolean> =>
+    ipcRenderer.invoke('archive-data'),
+
+  saveShareCard: (base64Data: string, filename: string): Promise<{ success: boolean; path?: string; error?: string }> =>
+    ipcRenderer.invoke('save-share-card', { base64Data, filename }),
 })

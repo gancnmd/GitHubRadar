@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState, useCallback, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { useTranslation } from '../i18n'
 import SparklineChart from './SparklineChart'
@@ -12,6 +12,11 @@ interface Props {
   isFavorite: boolean
   onToggleFavorite: () => void
   sound: { play: (t: SoundType) => void }
+}
+
+function formatStar(n: number): string {
+  if (n >= 10000) return `${(n / 1000).toFixed(1)}k`
+  return String(n)
 }
 
 function fmt(n: number): string {
@@ -43,11 +48,142 @@ function StarBar({ label, value, maxVal, color }: { label: string; value: number
 
 export default function ProjectDetail({ project, onClose, isBlackHorse, isFavorite, onToggleFavorite, sound }: Props) {
   const { t, lang } = useTranslation()
+  const [sharing, setSharing] = useState(false)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
     document.body.style.overflow = 'hidden'
     return () => { document.body.style.overflow = '' }
   }, [])
+
+  const generateShareCard = useCallback(async () => {
+    setSharing(true)
+    try {
+      const canvas = document.createElement('canvas')
+      canvas.width = 600
+      canvas.height = 800
+      const ctx = canvas.getContext('2d')!
+
+      // 深色背景
+      ctx.fillStyle = '#0a0c18'
+      ctx.fillRect(0, 0, 600, 800)
+
+      // 顶部渐变装饰条
+      const gradient = ctx.createLinearGradient(0, 0, 600, 0)
+      gradient.addColorStop(0, '#6366f1')
+      gradient.addColorStop(0.5, '#8b5cf6')
+      gradient.addColorStop(1, '#a78bfa')
+      ctx.fillStyle = gradient
+      ctx.fillRect(0, 0, 600, 4)
+
+      // 项目名大标题
+      ctx.fillStyle = '#f1f1f7'
+      ctx.font = 'bold 36px "Inter", "Noto Sans SC", sans-serif'
+      let name = project.name
+      if (ctx.measureText(name).width > 500) {
+        while (ctx.measureText(name + '…').width > 500 && name.length > 1) name = name.slice(0, -1)
+        name += '…'
+      }
+      ctx.fillText(name, 40, 80)
+
+      // 描述
+      ctx.fillStyle = '#9ca3af'
+      ctx.font = '16px "Inter", "Noto Sans SC", sans-serif'
+      const desc = lang === 'zh' && project.description_zh ? project.description_zh : project.description
+      const words = desc.split('')
+      let descLine = ''
+      let descY = 130
+      for (const ch of words) {
+        const test = descLine + ch
+        if (ctx.measureText(test).width > 520) {
+          ctx.fillText(descLine, 40, descY)
+          descLine = ch
+          descY += 28
+          if (descY > 250) break
+        } else descLine = test
+      }
+      if (descLine) ctx.fillText(descLine, 40, descY)
+
+      // 分隔线
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)'
+      ctx.lineWidth = 1
+      ctx.beginPath()
+      ctx.moveTo(40, 300)
+      ctx.lineTo(560, 300)
+      ctx.stroke()
+
+      // ⭐ 数大字
+      ctx.fillStyle = '#f59e0b'
+      ctx.font = 'bold 64px "Inter", sans-serif'
+      ctx.fillText(formatStar(project.stars), 40, 380)
+
+      ctx.fillStyle = '#9ca3af'
+      ctx.font = '16px "Inter", "Noto Sans SC", sans-serif'
+      ctx.fillText('GitHub Stars', 40, 410)
+
+      // 统计数据网格
+      const stats = [
+        { label: '今日新增', value: `+${formatStar(project.starsToday)}`, color: '#34d399' },
+        { label: '本周新增', value: `+${formatStar(project.starsThisWeek)}`, color: '#22d3ee' },
+        { label: '语言', value: project.language, color: '#f1f1f7' },
+        { label: '日增长率', value: `${project.growthRate.toFixed(1)}%`, color: isBlackHorse ? '#f59e0b' : '#9ca3af' },
+      ]
+
+      let sx = 40, sy = 470
+      for (let i = 0; i < stats.length; i++) {
+        const s = stats[i]
+        // Box
+        ctx.fillStyle = 'rgba(255,255,255,0.03)'
+        ctx.strokeStyle = 'rgba(255,255,255,0.06)'
+        ctx.lineWidth = 1
+        ctx.beginPath()
+        ctx.roundRect(sx, sy, 245, 70, 8)
+        ctx.fill()
+        ctx.stroke()
+
+        ctx.fillStyle = s.color
+        ctx.font = 'bold 28px "Inter", sans-serif'
+        ctx.fillText(s.value, sx + 14, sy + 38)
+        ctx.fillStyle = '#6b7280'
+        ctx.font = '12px "Inter", "Noto Sans SC", sans-serif'
+        ctx.fillText(s.label, sx + 14, sy + 60)
+
+        if (i % 2 === 0) sx = 315
+        else { sx = 40; sy += 85 }
+      }
+
+      // 底部信息
+      ctx.fillStyle = '#4b5563'
+      ctx.font = '14px "Inter", "Noto Sans SC", sans-serif'
+      ctx.fillText(t('share.footer'), 40, 760)
+      ctx.fillText(new Date().toLocaleDateString('zh-CN'), 520 - ctx.measureText(new Date().toLocaleDateString('zh-CN')).width, 760)
+
+      // 导出 PNG
+      const base64 = canvas.toDataURL('image/png').split(',')[1]
+      const filename = `share-${project.name.replace(/[\\/:*?"<>|]/g, '-')}.png`
+
+      if (window.api?.saveShareCard) {
+        const result = await window.api.saveShareCard(base64, filename)
+        if (result.success) {
+          sound.play('confirm')
+          // 短暂提示
+        }
+      } else {
+        // Fallback: download via browser
+        const link = document.createElement('a')
+        link.download = filename
+        link.href = canvas.toDataURL('image/png')
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        sound.play('confirm')
+      }
+    } catch (err) {
+      console.error('Failed to generate share card:', err)
+    } finally {
+      setSharing(false)
+    }
+  }, [project, lang, t, sound, isBlackHorse])
 
   const maxVal = Math.max(project.starsToday, project.starsThisWeek, project.starsThisMonth, 1)
 
@@ -170,8 +306,9 @@ export default function ProjectDetail({ project, onClose, isBlackHorse, isFavori
           </section>
 
           {/* Actions */}
-          <div className="flex gap-3 mt-8">
-            <a href={project.url} target="_blank" rel="noopener noreferrer"
+          <div className="flex flex-col gap-3 mt-8">
+            <div className="flex gap-3">
+              <a href={project.url} target="_blank" rel="noopener noreferrer"
               onClick={() => sound.play('confirm')}
               className="flex-1 h-10 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-medium
                 flex items-center justify-center gap-2 transition-all duration-300">
@@ -199,6 +336,32 @@ export default function ProjectDetail({ project, onClose, isBlackHorse, isFavori
                 className={isFavorite ? '' : 'text-text-tertiary'}>
                 <path strokeLinecap="round" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
               </svg>
+            </button>
+            </div>
+
+            {/* Phase 6: Share card button */}
+            <button
+              onClick={generateShareCard}
+              disabled={sharing}
+              className="w-full h-10 rounded-lg border border-white/[0.08] hover:border-indigo-500/30 bg-white/[0.02]
+                text-text-secondary hover:text-indigo-400 text-sm font-medium
+                flex items-center justify-center gap-2 transition-all duration-300">
+              {sharing ? (
+                <>
+                  <svg className="animate-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path strokeLinecap="round" d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                  </svg>
+                  {t('share.generating')}
+                </>
+              ) : (
+                <>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <path strokeLinecap="round" d="M3 9h18M9 21V9" />
+                  </svg>
+                  {t('share.generate')}
+                </>
+              )}
             </button>
           </div>
         </div>
